@@ -1906,6 +1906,42 @@ body {
   box-shadow: 0 2px 8px rgba(0,0,0,0.45);
 }
 
+/* Drag & Drop Visual Feedback (Desktop + Mobile Touch) */
+.lib-card-wrap[draggable="true"],
+.draft-slot.filled[draggable="true"] {
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.lib-card-wrap img,
+.draft-slot img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.lib-card-wrap.is-dragging,
+.draft-slot.is-dragging {
+  opacity: 0.36 !important;
+  transform: scale(0.95);
+  cursor: grabbing;
+}
+.draft-slot.drop-eligible {
+  border-color: rgba(232, 194, 114, 0.55) !important;
+  box-shadow: 0 0 0 1px rgba(232, 194, 114, 0.2), inset 0 0 22px rgba(232, 194, 114, 0.08);
+}
+.draft-slot.drop-over {
+  border: 2px solid #4ade80 !important;
+  background: linear-gradient(180deg, rgba(22, 163, 74, 0.24), rgba(8, 12, 21, 0.98)) !important;
+  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.35), 0 14px 32px rgba(22, 163, 74, 0.28) !important;
+  transform: translateY(-4px) scale(1.02);
+}
+.draft-slot.drop-invalid {
+  border-color: rgba(239, 68, 68, 0.55) !important;
+  opacity: 0.45;
+}
+.lib-panel.drop-remove-over {
+  border-color: rgba(239, 68, 68, 0.72) !important;
+  box-shadow: inset 0 0 28px rgba(239, 68, 68, 0.14);
+}
 .slot-hdr-right {
   display: inline-flex;
   align-items: center;
@@ -1932,6 +1968,16 @@ body {
   background: rgba(239, 68, 68, 0.85);
   color: #fff;
   transform: scale(1.1);
+}
+.drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  transform: translate(-50%, -55%) scale(0.86) rotate(-2deg);
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.75));
+  opacity: 0.95;
+  --card-w: 146px;
+  --card-h: 208px;
 }
 
 /* Right Inspector Panel */
@@ -3249,7 +3295,7 @@ html, body {
 
 <script>
 const ASSET_BASE = "./";
-const ASSET_VER = "mxg5mptl";
+const ASSET_VER = "mxg5p33k";
 function assetUrl(rel) {
   if (!rel) return "";
   const clean = String(rel).replace(/^\.\.\//, "").replace(/^\.\//, "");
@@ -4120,7 +4166,9 @@ function renderDraftSlots() {
     const cls = ["draft-slot", i === activeSlotIdx ? "active-pick" : "", picked ? "filled" : ""].join(" ");
     const tag = i === activeSlotIdx ? "当前选位" : picked ? "已就位" : "空位";
     return `
-      <div class="${cls}" data-slot-idx="${i}" onclick="selectSlot(${i})">
+      <div class="${cls}" data-slot-idx="${i}" data-slot-coach="${sl.isCoach ? '1' : '0'}"
+           ${picked ? `draggable="true" data-card-id="${picked.id}"` : ''}
+           onclick="selectSlot(${i})">
         <div class="slot-role-hdr">
           <span>${sl.label}</span>
           <span class="slot-hdr-right">
@@ -4160,6 +4208,9 @@ function renderLibrary() {
     const isInsp = inspectedCard && inspectedCard.id === c.id;
     return `
       <div class="lib-card-wrap ${isInsp ? 'is-inspected' : ''} ${used ? 'is-picked' : ''}"
+           draggable="true"
+           data-card-id="${c.id}"
+           data-card-kind="${c.kind}"
            onclick="inspectCardById('${c.id}')"
            ondblclick="draftCardById('${c.id}')">
         ${used ? '<div class="lib-picked-badge">已在阵中</div>' : ''}
@@ -4234,6 +4285,206 @@ function renderInspector(c) {
 
 function draftCardById(id) {
   assignCardToSlot(id, activeSlotIdx, null);
+}
+
+// =========================================================================
+// UNIFIED DRAG-AND-DROP ROSTER BUILDER (DESKTOP HTML5 + MOBILE TOUCH GHOST)
+// =========================================================================
+let dragCtx = null;
+
+function highlightDropTargets(cardKind) {
+  document.querySelectorAll("#myDraftSlots .draft-slot").forEach(el => {
+    const isCoachSlot = el.dataset.slotCoach === "1";
+    const ok = (isCoachSlot && cardKind === "coach") || (!isCoachSlot && cardKind === "player");
+    el.classList.toggle("drop-eligible", ok);
+    el.classList.toggle("drop-invalid", !ok);
+  });
+}
+
+function clearDropHighlights() {
+  document.querySelectorAll("#myDraftSlots .draft-slot").forEach(el => {
+    el.classList.remove("drop-eligible", "drop-over", "drop-invalid", "is-dragging");
+  });
+  document.querySelectorAll("#cardLibraryGrid .lib-card-wrap.is-dragging").forEach(el => {
+    el.classList.remove("is-dragging");
+  });
+  const libPanel = document.querySelector(".lib-panel");
+  if (libPanel) libPanel.classList.remove("drop-remove-over");
+}
+
+function initDraftDragAndDrop() {
+  const stage1 = document.getElementById("stage1");
+  const slotsBox = document.getElementById("myDraftSlots");
+  const libPanel = stage1 ? stage1.querySelector(".lib-panel") : null;
+  if (!stage1 || !slotsBox) return;
+
+  stage1.addEventListener("dragstart", e => {
+    const cardEl = e.target.closest(".lib-card-wrap[data-card-id], .draft-slot.filled[data-card-id]");
+    if (!cardEl) return;
+    const cardId = cardEl.dataset.cardId;
+    const card = CARD_BY_ID.get(cardId);
+    if (!card) return;
+    const fromSlotIdx = cardEl.classList.contains("draft-slot") ? Number(cardEl.dataset.slotIdx) : null;
+    dragCtx = { cardId, kind: card.kind, fromSlotIdx, sourceEl: cardEl };
+    cardEl.classList.add("is-dragging");
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", cardId);
+    }
+    highlightDropTargets(card.kind);
+  });
+
+  stage1.addEventListener("dragend", () => {
+    dragCtx = null;
+    clearDropHighlights();
+  });
+
+  slotsBox.addEventListener("dragover", e => {
+    if (!dragCtx) return;
+    const slotEl = e.target.closest(".draft-slot");
+    if (!slotEl) return;
+    const isCoachSlot = slotEl.dataset.slotCoach === "1";
+    const ok = (isCoachSlot && dragCtx.kind === "coach") || (!isCoachSlot && dragCtx.kind === "player");
+    if (ok) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+      document.querySelectorAll("#myDraftSlots .draft-slot.drop-over").forEach(x => { if (x !== slotEl) x.classList.remove("drop-over"); });
+      slotEl.classList.add("drop-over");
+    }
+  });
+
+  slotsBox.addEventListener("dragleave", e => {
+    const slotEl = e.target.closest(".draft-slot");
+    if (slotEl && !slotEl.contains(e.relatedTarget)) {
+      slotEl.classList.remove("drop-over");
+    }
+  });
+
+  slotsBox.addEventListener("drop", e => {
+    if (!dragCtx) return;
+    const slotEl = e.target.closest(".draft-slot");
+    if (!slotEl) return;
+    e.preventDefault();
+    const targetIdx = Number(slotEl.dataset.slotIdx);
+    const { cardId, fromSlotIdx } = dragCtx;
+    dragCtx = null;
+    clearDropHighlights();
+    assignCardToSlot(cardId, targetIdx, fromSlotIdx);
+  });
+
+  if (libPanel) {
+    libPanel.addEventListener("dragover", e => {
+      if (!dragCtx || dragCtx.fromSlotIdx === null) return;
+      e.preventDefault();
+      libPanel.classList.add("drop-remove-over");
+    });
+    libPanel.addEventListener("dragleave", e => {
+      if (!libPanel.contains(e.relatedTarget)) libPanel.classList.remove("drop-remove-over");
+    });
+    libPanel.addEventListener("drop", e => {
+      if (!dragCtx || dragCtx.fromSlotIdx === null) return;
+      e.preventDefault();
+      const idx = dragCtx.fromSlotIdx;
+      dragCtx = null;
+      clearDropHighlights();
+      removeCardFromSlot(idx);
+    });
+  }
+
+  let touchTimer = null;
+  let touchGhost = null;
+  let touchStartX = 0, touchStartY = 0;
+  let touchActive = false;
+
+  const cleanupTouchDrag = () => {
+    clearTimeout(touchTimer);
+    touchTimer = null;
+    touchActive = false;
+    if (touchGhost) { touchGhost.remove(); touchGhost = null; }
+    dragCtx = null;
+    clearDropHighlights();
+  };
+
+  stage1.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) return;
+    if (e.target.closest(".slot-remove-btn")) return;
+    const cardEl = e.target.closest(".lib-card-wrap[data-card-id], .draft-slot.filled[data-card-id]");
+    if (!cardEl) return;
+    const cardId = cardEl.dataset.cardId;
+    const card = CARD_BY_ID.get(cardId);
+    if (!card) return;
+    const t = e.touches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    const fromSlotIdx = cardEl.classList.contains("draft-slot") ? Number(cardEl.dataset.slotIdx) : null;
+
+    clearTimeout(touchTimer);
+    touchTimer = setTimeout(() => {
+      touchActive = true;
+      dragCtx = { cardId, kind: card.kind, fromSlotIdx, sourceEl: cardEl };
+      cardEl.classList.add("is-dragging");
+      if (navigator.vibrate) navigator.vibrate(18);
+      touchGhost = document.createElement("div");
+      touchGhost.className = "drag-ghost";
+      touchGhost.innerHTML = renderCardMarkup(card, "ghost");
+      touchGhost.style.left = touchStartX + "px";
+      touchGhost.style.top = touchStartY + "px";
+      document.body.appendChild(touchGhost);
+      highlightDropTargets(card.kind);
+    }, 180);
+  }, { passive: true });
+
+  stage1.addEventListener("touchmove", e => {
+    const t = e.touches[0];
+    if (!t) return;
+    if (!touchActive) {
+      if (Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) > 10) {
+        clearTimeout(touchTimer);
+        touchTimer = null;
+      }
+      return;
+    }
+    e.preventDefault();
+    if (touchGhost) {
+      touchGhost.style.left = t.clientX + "px";
+      touchGhost.style.top = t.clientY + "px";
+    }
+    if (t.clientY < 72) window.scrollBy(0, -14);
+    else if (t.clientY > window.innerHeight - 72) window.scrollBy(0, 14);
+
+    const hit = document.elementFromPoint(t.clientX, t.clientY);
+    const slotEl = hit ? hit.closest("#myDraftSlots .draft-slot") : null;
+    document.querySelectorAll("#myDraftSlots .draft-slot.drop-over").forEach(x => { if (x !== slotEl) x.classList.remove("drop-over"); });
+    if (slotEl && dragCtx) {
+      const isCoachSlot = slotEl.dataset.slotCoach === "1";
+      const ok = (isCoachSlot && dragCtx.kind === "coach") || (!isCoachSlot && dragCtx.kind === "player");
+      if (ok) slotEl.classList.add("drop-over");
+    }
+    if (libPanel && dragCtx && dragCtx.fromSlotIdx !== null) {
+      libPanel.classList.toggle("drop-remove-over", !!(hit && hit.closest(".lib-panel")));
+    }
+  }, { passive: false });
+
+  stage1.addEventListener("touchend", e => {
+    if (!touchActive || !dragCtx) {
+      clearTimeout(touchTimer);
+      touchTimer = null;
+      return;
+    }
+    const t = e.changedTouches[0];
+    const hit = t ? document.elementFromPoint(t.clientX, t.clientY) : null;
+    const slotEl = hit ? hit.closest("#myDraftSlots .draft-slot") : null;
+    const overLib = !!(hit && hit.closest(".lib-panel"));
+    const { cardId, fromSlotIdx } = dragCtx;
+    cleanupTouchDrag();
+    if (slotEl) {
+      assignCardToSlot(cardId, Number(slotEl.dataset.slotIdx), fromSlotIdx);
+    } else if (overLib && fromSlotIdx !== null) {
+      removeCardFromSlot(fromSlotIdx);
+    }
+  });
+
+  stage1.addEventListener("touchcancel", cleanupTouchDrag);
 }
 
 // Direct Bridge: Draft any card from the 818-Card Vault directly into My Team or Opponent Team!
@@ -6461,6 +6712,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeInspect
 // APP BOOTSTRAP
 // =========================================================================
 populateTeamPresetSelect();
+initDraftDragAndDrop();
 applyPresetOpp("act_spirit");
 applyPresetMy("act_vitality");
 goDraftSide("my");
