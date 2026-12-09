@@ -3295,7 +3295,7 @@ html, body {
 
 <script>
 const ASSET_BASE = "./";
-const ASSET_VER = "mxg5p33k";
+const ASSET_VER = "mxg5v06r";
 function assetUrl(rel) {
   if (!rel) return "";
   const clean = String(rel).replace(/^\.\.\//, "").replace(/^\.\//, "");
@@ -3873,6 +3873,8 @@ let myTeamName = "Team Vitality";
 let myShort = "VIT";
 let oppTeamName = "Team Spirit";
 let oppShort = "SPI";
+let myPresetKey = "act_vitality";
+let oppPresetKey = "act_spirit";
 
 function getActiveDraft() { return draftSide === "my" ? myDraft : oppDraft; }
 function getOppPlayers() { return oppDraft.slice(0, 5).filter(Boolean); }
@@ -3994,10 +3996,12 @@ const PRESETS = { ...LEGEND_PRESETS, ...ACTIVE_PRESETS };
 function populateTeamPresetSelect() {
   const sel = document.getElementById("teamPresetSelect");
   const legOpts = Object.entries(LEGEND_PRESETS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
-  const actOpts = Object.entries(ACTIVE_PRESETS).map(([k, p]) => `<option value="${k}">${p.name} (均分 ${p.avgOvr.toFixed(1)})</option>`).join("");
-  sel.innerHTML = `<option value="">套用${draftSide === "my" ? "我方" : "对手"}预设战队（现役 + 王朝传奇）...</option>
-    <optgroup label="王朝与传奇战队（18 支 · 传奇卡）">${legOpts}</optgroup>
-    <optgroup label="全部现役战队（${Object.keys(ACTIVE_PRESETS).length} 支 · 现役卡）">${actOpts}</optgroup>`;
+  const actOpts = Object.entries(ACTIVE_PRESETS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
+  sel.innerHTML = `
+    <optgroup label="王朝与传奇战队（18 支）">${legOpts}</optgroup>
+    <optgroup label="现役战队（${Object.keys(ACTIVE_PRESETS).length} 支）">${actOpts}</optgroup>`;
+  const curKey = draftSide === "my" ? myPresetKey : oppPresetKey;
+  if (curKey && PRESETS[curKey]) sel.value = curKey;
 }
 
 function resolvePresetCards(key) {
@@ -4031,8 +4035,10 @@ function applyPresetForActiveSide(key) {
   const arr = getActiveDraft();
   res.roster.forEach((c, i) => { arr[i] = c; });
   arr[5] = res.coach;
-  if (draftSide === "my") { myTeamName = res.name; myShort = res.short; }
-  else { oppTeamName = res.name; oppShort = res.short; }
+  if (draftSide === "my") { myTeamName = res.name; myShort = res.short; myPresetKey = key; }
+  else { oppTeamName = res.name; oppShort = res.short; oppPresetKey = key; }
+  const sel = document.getElementById("teamPresetSelect");
+  if (sel && sel.value !== key) sel.value = key;
   activeSlotIdx = 0;
   inspectedCard = arr[1];
   renderDraftSlots();
