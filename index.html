@@ -2191,14 +2191,15 @@ body {
 .radar-stage {
   background: #04070d;
   border: 1px solid var(--border-mid);
-  border-top: 1px solid rgba(232, 194, 114, 0.25);
+  border-top: 2px solid var(--radar-accent, rgba(232, 194, 114, 0.35));
   border-radius: var(--r-lg);
   padding: 12px;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  box-shadow: var(--shadow-elevated);
+  box-shadow: var(--shadow-elevated), 0 0 34px var(--radar-glow, rgba(0, 0, 0, 0));
+  transition: border-color .35s ease, box-shadow .35s ease;
 }
 .radar-canvas-box { position: relative; width: 100%; max-width: 556px; aspect-ratio: 1 / 1; }
 #radarCanvas {
@@ -2551,13 +2552,241 @@ table.sb-table tbody tr:hover { background: rgba(255,255,255,0.025); }
   transform: translateX(-50%) translateY(0);
 }
 
+/* Floating Mobile Back-To-Top Button */
+.back-to-top-btn {
+  position: fixed;
+  right: 14px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 110;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(12, 18, 30, 0.94);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-300);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.back-to-top-btn.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+/* Mobile Portrait & Touch Scroll Overhaul */
+html, body {
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overflow-x: clip;
+}
+#postScoreboards {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-card {
+  max-height: 88dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1024px) {
+  /* Put 2D radar first on mobile/tablet so players see the live map immediately */
+  .broadcast-3col {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .radar-stage {
+    order: -1;
+  }
+}
+
+@media (max-width: 900px) {
+  /* CRITICAL: Disable nested scroll-traps on mobile touch screens so users never get stuck at the bottom */
+  .lib-cards-grid {
+    max-height: none;
+    overflow-y: visible;
+    overscroll-behavior: auto;
+    padding-right: 0;
+  }
+  .feed-box {
+    max-height: 260px;
+    overscroll-behavior: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-dialog {
+    max-height: 88dvh;
+    overscroll-behavior: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .inspector-panel {
+    position: static;
+  }
+}
+
 @media (max-width: 768px) {
-  .cmd-header-inner { padding: 8px 12px; }
-  .app-container { padding: 12px 12px 44px; }
-  .sb-major { padding: 10px 12px; gap: 8px; grid-template-columns: 1fr; text-align: center; }
-  .sb-team, .sb-team.right { justify-content: center; text-align: center; }
-  .sb-center { border: none; border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); padding: 8px 0; min-width: 0; }
+  .cmd-header {
+    position: static;
+  }
+  .cmd-header-inner {
+    padding: 8px 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .brand-sub { display: none; }
+  .brand-title { font-size: 13px; }
+  .mode-switcher {
+    width: 100%;
+    order: 3;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .mode-btn {
+    justify-content: center;
+    padding: 8px 8px;
+    font-size: 12px;
+  }
+  .app-container {
+    padding: 10px 10px 64px;
+  }
+  .draft-top-bar {
+    padding: 12px;
+    gap: 10px;
+  }
+  .draft-stage-title { font-size: 17px; }
+  #teamPresetSelect {
+    min-width: 0 !important;
+    width: 100%;
+  }
+  /* Compact 3-column mobile scoreboard without horizontal overflow */
+  .sb-major {
+    padding: 10px 8px;
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .sb-team {
+    gap: 6px;
+    min-width: 0;
+  }
+  .sb-team-name {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sb-team-sub {
+    font-size: 10px;
+  }
+  .sb-score {
+    font-size: 28px;
+  }
+  .sb-center {
+    min-width: 92px;
+    padding: 0 8px;
+  }
+  .sb-clock {
+    font-size: 19px;
+  }
+  .sb-round {
+    font-size: 10px;
+  }
   .nav-steps { display: none; }
+  .radar-stage {
+    padding: 8px;
+  }
+  .killfeed-overlay {
+    top: 6px;
+    right: 6px;
+    max-width: 195px;
+    gap: 3px;
+  }
+  .kf-item {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+  .radar-controls {
+    gap: 6px;
+    justify-content: center;
+  }
+  .radar-controls .btn,
+  .radar-controls .layer-btn {
+    font-size: 11px;
+    padding: 6px 9px;
+  }
+  .wing-panel {
+    padding: 8px;
+    gap: 5px;
+  }
+  .hud-player {
+    padding: 6px 8px;
+  }
+  .hud-row1 { font-size: 11.5px; }
+  .hud-row2 { font-size: 10px; }
+  .tactic-banner {
+    font-size: 11px;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .draft-slots-grid {
+    --card-w: 146px;
+    --card-h: 208px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .lib-cards-grid {
+    --card-w: 152px;
+    --card-h: 217px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    justify-items: center;
+  }
+  .atlas-grid {
+    --card-w: 154px;
+    --card-h: 220px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+  .atlas-tile-caption {
+    max-width: 154px;
+    font-size: 10.5px;
+  }
+  .veto-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .vault-hero {
+    padding: 16px 14px;
+    gap: 12px;
+  }
+  .vault-title { font-size: 20px; }
+  .vault-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .lib-filters {
+    gap: 6px;
+  }
+  .lib-input, .atlas-input {
+    min-width: 0 !important;
+    max-width: none !important;
+    width: 100%;
+  }
+  .map-pool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -2991,7 +3220,7 @@ table.sb-table tbody tr:hover { background: rgba(255,255,255,0.025); }
 
 <script>
 const ASSET_BASE = "./";
-const ASSET_VER = "mxg3yf92";
+const ASSET_VER = "mxg4ipeh";
 function assetUrl(rel) {
   if (!rel) return "";
   const clean = String(rel).replace(/^\.\.\//, "").replace(/^\.\//, "");
@@ -4454,8 +4683,8 @@ function simulateSpatialRound() {
   M.lastPlanCTId = planCT.id;
 
   const isFastTactic = planT.style === "fast_a" || planT.style === "fast_b";
-  const execTriggerSec = isFastTactic ? 10 : (26 + Math.floor(Math.random() * 14));
-  const midDecisionSec = Math.max(12, execTriggerSec - 7);
+  const execTriggerSec = isFastTactic ? 9 : (17 + Math.floor(Math.random() * 9));
+  const midDecisionSec = Math.max(9, execTriggerSec - 6);
 
   document.getElementById("banTacticT").textContent = `${planT.nameZh}（${isFastTactic ? "提速快攻" : "控图博弈 → " + execTriggerSec + "s 执行"}）`;
   document.getElementById("banContest").textContent = planT.keyContestZone;
@@ -4492,6 +4721,17 @@ function simulateSpatialRound() {
     const nd = map.nodes[nodeId];
     return nd ? { x: nd.x, y: nd.y } : { x: 0.5, y: 0.5 };
   };
+
+  // Same-layer connected neighbors (excluding spawn nodes) for authentic CS2 mid-round probing & post-plant crossfires
+  const sameLayerAdj = {};
+  for (const [u, v] of map.edges) {
+    const nu = map.nodes[u], nv = map.nodes[v];
+    if (!nu || !nv || nu.layer !== nv.layer) continue;
+    if (!sameLayerAdj[u]) sameLayerAdj[u] = [];
+    if (!sameLayerAdj[v]) sameLayerAdj[v] = [];
+    if (v !== map.tSpawnNode && v !== map.ctSpawnNode && !sameLayerAdj[u].includes(v)) sameLayerAdj[u].push(v);
+    if (u !== map.tSpawnNode && u !== map.ctSpawnNode && !sameLayerAdj[v].includes(u)) sameLayerAdj[v].push(u);
+  }
 
   // Real map-aware opening hold nodes (never puts Ts in impossible lower spots on tick 0)
   const routeMidWp = (planT.routeNodes && planT.routeNodes[1] && map.nodes[planT.routeNodes[1]]) ? planT.routeNodes[1] : midId;
@@ -4530,6 +4770,9 @@ function simulateSpatialRound() {
       x: getHoldPos(map.tSpawnNode, idx).x, y: getHoldPos(map.tSpawnNode, idx).y, layer: tSp.layer,
       alive: true, hp: 100, facing: 0, state: isLurk ? "lurk" : "default",
       holdNodeId: holdId,
+      holdSlotIdx: idx,
+      nextSlotSec: 5 + (idx % 3),
+      nextRoamSec: 7 + (idx % 4),
       utilsLeft: p.utils,
     });
   });
@@ -4549,6 +4792,9 @@ function simulateSpatialRound() {
       x: getHoldPos(map.ctSpawnNode, idx).x, y: getHoldPos(map.ctSpawnNode, idx).y, layer: ctSp.layer,
       alive: true, hp: 100, facing: Math.PI, state: "anchor",
       holdNodeId: holdId,
+      holdSlotIdx: idx + 2,
+      nextSlotSec: 6 + (idx % 3),
+      nextRoamSec: 8 + (idx % 4),
       utilsLeft: p.utils,
     });
   });
@@ -4683,12 +4929,34 @@ function simulateSpatialRound() {
     if (!ag.pathQueue.length) {
       const nd = map.nodes[ag.curNodeId];
       if (!nd) return;
-      const slot = getHoldPos(ag.curNodeId, ag.idx + (ag.side === "CT" ? 2 : 0));
+      const slots = NAV_HOLD_SLOTS[map.key] && NAV_HOLD_SLOTS[map.key][ag.curNodeId];
+      // Active CS2 jiggle-peek / shoulder-peek / off-angle micro-repositioning across walkable hold slots
+      if (slots && slots.length > 1 && sec >= (ag.nextSlotSec || 0)) {
+        ag.holdSlotIdx = ((ag.holdSlotIdx || 0) + 1 + Math.floor(Math.random() * Math.max(1, slots.length - 1))) % slots.length;
+        ag.nextSlotSec = sec + 2 + Math.floor(Math.random() * 2);
+      }
+      const slot = getHoldPos(ag.curNodeId, ag.holdSlotIdx ?? (ag.idx + (ag.side === "CT" ? 2 : 0)));
       const tx = slot.x, ty = slot.y;
       const dx = tx - ag.x, dy = ty - ag.y, d = Math.hypot(dx, dy);
-      if (d > 0.004) ag.facing = Math.atan2(dy, dx);
-      if (d <= speed) { ag.x = tx; ag.y = ty; ag.layer = nd.layer; }
-      else { ag.x += (dx / d) * speed; ag.y += (dy / d) * speed; }
+      const microSpd = Math.min(speed * 0.62, 0.026);
+      if (d > 0.002) {
+        if (d <= microSpd) { ag.x = tx; ag.y = ty; ag.layer = nd.layer; }
+        else { ag.x += (dx / d) * microSpd; ag.y += (dy / d) * microSpd; }
+      }
+      // Orient crosshair toward nearest live enemy on same layer (or opposing site) with natural angle sweep
+      let bestEn = null, bestD = 99;
+      for (const other of agents) {
+        if (!other.alive || other.side === ag.side || other.layer !== ag.layer) continue;
+        const ed = Math.hypot(other.x - ag.x, other.y - ag.y);
+        if (ed < bestD) { bestD = ed; bestEn = other; }
+      }
+      if (bestEn) {
+        ag.facing = Math.atan2(bestEn.y - ag.y, bestEn.x - ag.x) + Math.sin(sec * 0.9 + ag.idx) * 0.22;
+      } else if (d > 0.004) {
+        ag.facing = Math.atan2(dy, dx);
+      } else {
+        ag.facing += Math.sin(sec * 0.7 + ag.idx * 1.3) * 0.35;
+      }
       return;
     }
     const nextId = ag.pathQueue[0];
@@ -4889,7 +5157,8 @@ function simulateSpatialRound() {
       ctAlertSiteId = execSiteId;
     }
 
-    // 1. Move Agents along REAL NavGraph edges & portals
+    // 1. Move Agents along REAL NavGraph edges & portals (with active CS2 mid-round probing, counter-positioning & post-plant crossfires)
+    const siteAdj = sameLayerAdj[execSiteId] || [];
     for (const ag of agents) {
       if (!ag.alive) continue;
       if (ag.side === "T") {
@@ -4897,16 +5166,31 @@ function simulateSpatialRound() {
           setAgentDest(ag, map.tSpawnNode);
           stepAgentAlongGraph(ag, 0.048, sec);
         } else if (bombPlanted) {
-          setAgentDest(ag, execSiteId);
-          stepAgentAlongGraph(ag, 0.028, sec, (ag.idx / 5) * Math.PI * 2);
-        } else if (isFakeTactic && sec >= 12 && sec < execTriggerSec - 2 && ag.idx <= 1) {
+          // Spread post-plant Ts across execSite and adjacent choke-point cover nodes, shifting crossfire angles
+          const postNodes = [execSiteId, ...siteAdj.slice(0, 3)];
+          if (!ag.pathQueue.length && sec >= (ag.nextRoamSec || 0)) {
+            const targetPost = postNodes[(ag.idx + Math.floor(sec / 4)) % postNodes.length];
+            if (targetPost !== ag.curNodeId) setAgentDest(ag, targetPost);
+            ag.nextRoamSec = sec + 4 + Math.floor(Math.random() * 3);
+          } else if (ag.destNodeId !== execSiteId && !postNodes.includes(ag.destNodeId)) {
+            setAgentDest(ag, postNodes[ag.idx % postNodes.length]);
+          }
+          stepAgentAlongGraph(ag, 0.036, sec, (ag.idx / 5) * Math.PI * 2);
+        } else if (isFakeTactic && sec >= 10 && sec < execTriggerSec - 2 && ag.idx <= 1) {
           setAgentDest(ag, oppLaneId);
           stepAgentAlongGraph(ag, 0.044, sec);
         } else if (ag.isLurk && !rotated) {
           if (sec < execTriggerSec - 2) {
-            setAgentDest(ag, oppLaneId);
+            if (!ag.pathQueue.length && sec >= (ag.nextRoamSec || 0)) {
+              const adj = sameLayerAdj[ag.curNodeId] || [];
+              const nextProbe = ag.curNodeId === oppLaneId && adj.length ? adj[Math.floor(Math.random() * adj.length)] : oppLaneId;
+              setAgentDest(ag, nextProbe);
+              ag.nextRoamSec = sec + 4 + Math.floor(Math.random() * 2);
+            } else if (!ag.pathQueue.length && ag.curNodeId === map.tSpawnNode) {
+              setAgentDest(ag, oppLaneId);
+            }
             stepAgentAlongGraph(ag, 0.038, sec);
-          } else if (sec < execTriggerSec + 14) {
+          } else if (sec < execTriggerSec + 12) {
             if (!lurkLogged) {
               lurkLogged = true;
               roundEvents.push({ timeSec: sec, type: "util", textZh: `🦊 自由人 ${ag.p.card.nickname} 正在从 ${map.nodes[oppLaneId].labelZh} 静步摸排绕后！` });
@@ -4918,8 +5202,20 @@ function simulateSpatialRound() {
             stepAgentAlongGraph(ag, 0.046, sec);
           }
         } else if (sec < execTriggerSec) {
-          // Opening map control phase along real corridors
-          stepAgentAlongGraph(ag, 0.040, sec);
+          // Active opening map-control probing: Ts contest adjacent mid/lane nodes instead of standing idle
+          if (!ag.pathQueue.length && sec >= (ag.nextRoamSec || 0) && sec <= execTriggerSec - 3) {
+            const adj = sameLayerAdj[ag.curNodeId] || [];
+            const cand = adj.filter(n => n !== map.plantNodeA && n !== map.plantNodeB);
+            const pool = cand.length ? cand : adj;
+            if (pool.length) {
+              const pick = (ag.curNodeId !== ag.holdNodeId && Math.random() < 0.45)
+                ? ag.holdNodeId
+                : pool[Math.floor(Math.random() * pool.length)];
+              setAgentDest(ag, pick);
+            }
+            ag.nextRoamSec = sec + 4 + Math.floor(Math.random() * 3);
+          }
+          stepAgentAlongGraph(ag, 0.042, sec);
         } else {
           // Coordinated Execute along playbook routeNodes / split lurkNodes!
           if (!ag.execAssigned) {
@@ -4944,9 +5240,18 @@ function simulateSpatialRound() {
           setAgentDest(ag, map.ctSpawnNode);
           stepAgentAlongGraph(ag, 0.048, sec);
         } else if (ctAlerted) {
-          setAgentDest(ag, ctAlertSiteId);
+          // Active retake & crossfire positioning around alerted site
+          if (!ag.pathQueue.length && sec >= (ag.nextRoamSec || 0)) {
+            const alertAdj = sameLayerAdj[ctAlertSiteId] || [];
+            const retakePool = [ctAlertSiteId, ...alertAdj.slice(0, 2)];
+            const pick = retakePool[(ag.idx + Math.floor(sec / 4)) % retakePool.length];
+            if (pick !== ag.curNodeId) setAgentDest(ag, pick);
+            ag.nextRoamSec = sec + 4 + Math.floor(Math.random() * 2);
+          } else if (ag.destNodeId !== ctAlertSiteId && !(sameLayerAdj[ctAlertSiteId] || []).includes(ag.destNodeId)) {
+            setAgentDest(ag, ctAlertSiteId);
+          }
           stepAgentAlongGraph(ag, 0.048, sec, (ag.idx / 5) * Math.PI * 2 + 0.5);
-        } else if (ag.aggroPush && sec >= 6 && sec <= 17) {
+        } else if (ag.aggroPush && sec >= 5 && sec <= 15) {
           if (!ctAggroLogged) {
             ctAggroLogged = true;
             roundEvents.push({ timeSec: sec, type: "util", textZh: `⚡ CT ${ag.p.card.nickname} 开局前压 ${midNd.labelZh} 拿取第一手信息！` });
@@ -4954,7 +5259,18 @@ function simulateSpatialRound() {
           setAgentDest(ag, midId);
           stepAgentAlongGraph(ag, 0.046, sec);
         } else {
-          setAgentDest(ag, ag.holdNodeId);
+          // Active CT defensive info-jiggling & rotator shifting between anchor and adjacent lane
+          if (!ag.pathQueue.length && sec >= (ag.nextRoamSec || 0)) {
+            const adj = sameLayerAdj[ag.holdNodeId] || [];
+            if (ag.curNodeId !== ag.holdNodeId) {
+              setAgentDest(ag, ag.holdNodeId);
+            } else if (adj.length && Math.random() < 0.65) {
+              setAgentDest(ag, adj[Math.floor(Math.random() * adj.length)]);
+            }
+            ag.nextRoamSec = sec + 4 + Math.floor(Math.random() * 3);
+          } else if (ag.curNodeId === map.ctSpawnNode && !ag.pathQueue.length) {
+            setAgentDest(ag, ag.holdNodeId);
+          }
           stepAgentAlongGraph(ag, 0.044, sec);
         }
       }
@@ -6037,6 +6353,19 @@ window.addEventListener("hashchange", () => {
   if (h === "vault" || h === "cards") switchAppView("vault", true);
   else if (h === "sim") switchAppView("sim", true);
 });
+
+// Floating mobile-friendly Back-To-Top control
+const bttBtn = document.createElement("button");
+bttBtn.id = "backToTopBtn";
+bttBtn.className = "back-to-top-btn";
+bttBtn.type = "button";
+bttBtn.setAttribute("aria-label", "返回顶部");
+bttBtn.innerHTML = "↑ 顶部";
+bttBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+document.body.appendChild(bttBtn);
+window.addEventListener("scroll", () => {
+  bttBtn.classList.toggle("is-visible", window.scrollY > 320);
+}, { passive: true });
 </script>
 </body>
 </html>
