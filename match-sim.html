@@ -1568,16 +1568,16 @@ table.sb-table th { color: var(--sim-muted); font-size: 11px; }
 <header class="sim-header">
   <div class="sim-brand">
     <span>🎯 CS 职业经理人</span>
-    <span class="pill">MR12 空间物理模拟引擎 v2.1</span>
+    <span class="pill">MR12 赛事模拟</span>
   </div>
   <div class="nav-steps">
-    <div class="step-chip active" id="navStep1">1. 金属盾框征召台</div>
-    <div class="step-chip" id="navStep2">2. 赛前地图 BP</div>
-    <div class="step-chip" id="navStep3">3. 空间雷达实时演播</div>
-    <div class="step-chip" id="navStep4">4. 赛后 HLTV 复盘</div>
+    <div class="step-chip active" id="navStep1">1. 阵容征召</div>
+    <div class="step-chip" id="navStep2">2. 地图 BP</div>
+    <div class="step-chip" id="navStep3">3. 实时演播</div>
+    <div class="step-chip" id="navStep4">4. 赛后复盘</div>
   </div>
   <div>
-    <a href="index.html" class="btn" style="text-decoration:none">🃏 返回全库图鉴</a>
+    <a href="index.html" class="btn" style="text-decoration:none">🃏 返回牌库图鉴</a>
   </div>
 </header>
 
@@ -1586,16 +1586,37 @@ table.sb-table th { color: var(--sim-muted); font-size: 11px; }
   <section id="stage1">
     <div class="draft-top-bar">
       <div>
-        <div style="font-size:15px;font-weight:900;color:#fde68a">⚔️ 冠军征召台：依次为 5 个场上位置 + 1 名主教练征召金属盾框卡</div>
+        <div style="font-size:15px;font-weight:900;color:#fde68a">⚔️ 冠军征召台 · 5 名首发选手 + 1 名主教练</div>
         <div style="font-size:12px;color:var(--sim-muted);margin-top:2px" id="draftGuideText">当前位置：<strong style="color:#fde68a">① IGL 指挥</strong> — 单击牌库检视详情，双击或在右侧点「征召入阵」</div>
       </div>
-      <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
-        <span style="font-size:12px;color:var(--sim-muted)">一键豪门：</span>
-        <button class="btn" onclick="applyPresetMy('vitality')">Vitality</button>
-        <button class="btn" onclick="applyPresetMy('spirit')">Spirit</button>
-        <button class="btn" onclick="applyPresetMy('faze')">FaZe</button>
-        <button class="btn" onclick="applyPresetMy('navi')">NAVI</button>
-        <button class="btn" onclick="applyPresetMy('legend_cn')">CN 传奇</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <select class="lib-select" id="myPresetSelect" onchange="if(this.value) applyPresetMy(this.value)" style="min-width:210px">
+          <option value="">⚡ 快速套用豪门 / 传奇阵容...</option>
+          <optgroup label="🏆 王朝与传奇战队（传奇卡）">
+            <option value="astralis_dynasty">Astralis 18-19 黄金王朝</option>
+            <option value="navi_2021_dynasty">NAVI 2021 斯德哥尔摩王朝</option>
+            <option value="faze_2022_dynasty">FaZe 2022 安特卫普大满贯</option>
+            <option value="vitality_2025_dynasty">Vitality 2025 奥斯汀王朝</option>
+            <option value="spirit_2024_dynasty">Spirit 2024 卡托+上海王朝</option>
+            <option value="sk_2016_dynasty">SK / LG 2016 巴西双冠王朝</option>
+            <option value="fnatic_2015_dynasty">Fnatic 2015 瑞典三冠王朝</option>
+            <option value="nip_2014_legend">NiP 2014 科隆传奇之师</option>
+            <option value="vp_golden_legend">Virtus.pro 波兰黄金五人组</option>
+            <option value="liquid_2019_dynasty">Liquid 2019 极速大满贯</option>
+            <option value="french_legend">法国超级银河战舰传奇</option>
+            <option value="heroic_2022_legend">HEROIC 2022 丹麦铁军</option>
+            <option value="legend_cn">CN 传奇全明星</option>
+          </optgroup>
+          <optgroup label="⚔️ 现役一线豪门">
+            <option value="vitality">Team Vitality（现役）</option>
+            <option value="spirit">Team Spirit（现役）</option>
+            <option value="navi">Natus Vincere（现役）</option>
+            <option value="faze">FaZe Clan（现役）</option>
+            <option value="g2">G2 Esports（现役）</option>
+            <option value="mouz">MOUZ（现役）</option>
+            <option value="mongolz">The MongolZ（现役）</option>
+          </optgroup>
+        </select>
         <button class="btn btn-gold" id="btnGoVeto" onclick="goStage2()">下一步：赛前地图 BP →</button>
       </div>
     </div>
@@ -1642,16 +1663,33 @@ table.sb-table th { color: var(--sim-muted); font-size: 11px; }
         </div>
 
         <div id="rightTabOpp" class="hidden">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <strong style="font-size:13px">选择挑战对手</strong>
-            <select class="lib-select" id="oppPresetSelect" onchange="applyPresetOpp(this.value)">
-              <option value="spirit">Team Spirit (donk)</option>
-              <option value="vitality">Team Vitality (ZywOo)</option>
-              <option value="faze">FaZe Clan (ropz)</option>
-              <option value="navi">NAVI (b1t)</option>
-              <option value="g2">G2 Esports (m0NESY)</option>
-              <option value="mouz">MOUZ</option>
-              <option value="astralis_dynasty">Astralis 传奇王朝</option>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+            <strong style="font-size:13px;white-space:nowrap">挑战对手</strong>
+            <select class="lib-select" id="oppPresetSelect" onchange="applyPresetOpp(this.value)" style="flex:1;min-width:0">
+              <optgroup label="🏆 王朝与传奇战队（传奇卡）">
+                <option value="astralis_dynasty">Astralis 18-19 黄金王朝 (96+)</option>
+                <option value="navi_2021_dynasty">NAVI 2021 斯德哥尔摩王朝 (s1mple 99)</option>
+                <option value="faze_2022_dynasty">FaZe 2022 安特卫普大满贯</option>
+                <option value="vitality_2025_dynasty">Vitality 2025 奥斯汀王朝 (ZywOo 98)</option>
+                <option value="spirit_2024_dynasty">Spirit 2024 卡托+上海王朝 (donk 99)</option>
+                <option value="sk_2016_dynasty">SK / LG 2016 巴西双冠王朝</option>
+                <option value="fnatic_2015_dynasty">Fnatic 2015 瑞典三冠王朝</option>
+                <option value="nip_2014_legend">NiP 2014 科隆传奇之师</option>
+                <option value="vp_golden_legend">Virtus.pro 波兰黄金五人组</option>
+                <option value="liquid_2019_dynasty">Liquid 2019 63天大满贯</option>
+                <option value="french_legend">法国超级银河战舰 (kennyS/shox)</option>
+                <option value="heroic_2022_legend">HEROIC 2022 丹麦铁军 (cadiaN)</option>
+                <option value="legend_cn">CN 传奇全明星</option>
+              </optgroup>
+              <optgroup label="⚔️ 现役一线豪门">
+                <option value="spirit" selected>Team Spirit（现役 · donk）</option>
+                <option value="vitality">Team Vitality（现役 · ZywOo）</option>
+                <option value="navi">Natus Vincere（现役 · b1t）</option>
+                <option value="faze">FaZe Clan（现役 · frozen）</option>
+                <option value="g2">G2 Esports（现役 · m0NESY）</option>
+                <option value="mouz">MOUZ（现役 · torzsi）</option>
+                <option value="mongolz">The MongolZ（现役黑马）</option>
+              </optgroup>
             </select>
           </div>
           <div id="oppMiniList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px"></div>
@@ -1684,8 +1722,6 @@ table.sb-table th { color: var(--sim-muted); font-size: 11px; }
             <option value="active_duty">现役 7 图（Mirage/Inferno/Nuke/Ancient/Anubis/Dust2/Train）</option>
             <option value="all">全库 11 图（含 Overpass/Vertigo/Cache/Cobblestone）</option>
           </select>
-          <button class="btn" onclick="quickPickMap('nuke')">⚡ 秒选 Nuke（双层）</button>
-          <button class="btn" onclick="quickPickMap('mirage')">⚡ 秒选 Mirage</button>
           <button class="btn" onclick="backToStage1()">← 返回调整阵容</button>
         </div>
       </div>
@@ -1748,14 +1784,15 @@ table.sb-table th { color: var(--sim-muted); font-size: 11px; }
               <button class="layer-btn" id="btnLayerLower" onclick="setLayerMode('lower')">下层 B</button>
             </div>
           </div>
-          <div style="display:flex;gap:6px;align-items:center">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
             <button class="layer-btn active" id="spd1" onclick="setSpeed(1)">1x</button>
             <button class="layer-btn" id="spd2" onclick="setSpeed(2)">2x</button>
             <button class="layer-btn" id="spd4" onclick="setSpeed(4)">4x</button>
-            <button class="btn" id="btnPausePlay" onclick="togglePlayPause()" style="padding:5px 10px">⏸ 暂停</button>
+            <button class="layer-btn" id="btnAutoPlay" onclick="toggleAutoPlay()" title="回合结束后自动进入下一局">🔁 自动连播</button>
+            <button class="btn" id="btnPausePlay" onclick="togglePlayPause()" style="padding:5px 10px">⏸ 暂停回放</button>
             <button class="btn" id="btnSkipRound" onclick="skipCurrentRound()" style="padding:5px 10px">⏭ 跳过本局</button>
-            <button class="btn" id="btnTimeout" onclick="callManualTimeout()" style="padding:5px 10px;border-color:var(--accent-gold);color:var(--accent-gold)">📢 暂停</button>
-            <button class="btn btn-primary" id="btnNextRound" onclick="playNextRound()" style="padding:5px 12px">▶ 下一局</button>
+            <button class="btn" id="btnTimeout" onclick="callManualTimeout()" style="padding:5px 10px;border-color:var(--accent-gold);color:var(--accent-gold)">📢 战术暂停</button>
+            <button class="btn btn-primary" id="btnNextRound" onclick="playNextRound()" style="padding:5px 14px">▶ 下一局</button>
           </div>
         </div>
       </div>
@@ -2312,30 +2349,51 @@ function switchRightTab(tab) {
 }
 
 function findPlayer(nick, preferLegend = false) {
-  const cands = DB_PLAYERS.filter(p => p.nickname.toLowerCase() === nick.toLowerCase());
+  const cands = DB_PLAYERS
+    .filter(p => p.nickname.toLowerCase() === nick.toLowerCase())
+    .sort((a, b) => b.ovr - a.ovr);
   if (preferLegend) return cands.find(p => p.poolGroup === "legend_player") || cands[0] || DB_PLAYERS[0];
   return cands.find(p => p.poolGroup === "base_player") || cands[0] || DB_PLAYERS[0];
 }
-function findCoach(nick) {
-  return DB_COACHES.find(c => c.nickname.toLowerCase() === nick.toLowerCase()) || DB_COACHES[0];
+function findCoach(nick, preferLegend = false) {
+  const cands = DB_COACHES
+    .filter(c => c.nickname.toLowerCase() === nick.toLowerCase())
+    .sort((a, b) => b.ovr - a.ovr);
+  if (preferLegend) return cands.find(c => c.poolGroup === "legend_coach") || cands[0] || DB_COACHES[0];
+  return cands.find(c => c.poolGroup === "base_coach") || cands[0] || DB_COACHES[0];
 }
 
 const PRESETS = {
-  vitality: { name: "Team Vitality", short: "VIT", nicks: ["apEX", "ZywOo", "flameZ", "mezii", "ropz"], coach: "XTQZZZ" },
-  spirit: { name: "Team Spirit", short: "SPI", nicks: ["chopper", "sh1ro", "donk", "magixx", "zont1x"], coach: "hally" },
-  faze: { name: "FaZe Clan", short: "FAZE", nicks: ["karrigan", "broky", "rain", "frozen", "EliGE"], coach: "NEO" },
-  navi: { name: "Natus Vincere", short: "NAVI", nicks: ["Aleksib", "w0nderful", "iM", "b1t", "jL"], coach: "B1ad3" },
-  g2: { name: "G2 Esports", short: "G2", nicks: ["Snax", "m0NESY", "malbsMd", "NiKo", "huNter-"], coach: "TaZ" },
-  mouz: { name: "MOUZ", short: "MOUZ", nicks: ["Brollan", "torzsi", "xertioN", "Spinx", "Jimpphat"], coach: "sycrone" },
-  legend_cn: { name: "CN 传奇之队", short: "CN", nicks: ["advent", "JamYoung", "Moseyuh", "Mercury", "somebody"], coach: "k4Mi" },
-  astralis_dynasty: { name: "Astralis 传奇王朝", short: "AST", nicks: ["gla1ve", "device", "dupreeh", "Magisk", "Xyp9x"], coach: "zonic" },
+  // === 王朝与传奇战队（优先传奇卡 / 传奇教练卡）===
+  astralis_dynasty: { name: "Astralis 18-19 黄金王朝", short: "AST", isLegend: true, nicks: ["gla1ve", "device", "dupreeh", "Magisk", "Xyp9x"], coach: "zonic" },
+  navi_2021_dynasty: { name: "NAVI 2021 斯德哥尔摩王朝", short: "NAVI21", isLegend: true, nicks: ["Boombl4", "s1mple", "electronic", "b1t", "flamie"], coach: "B1ad3" },
+  faze_2022_dynasty: { name: "FaZe 2022 安特卫普大满贯", short: "FAZE22", isLegend: true, nicks: ["karrigan", "broky", "rain", "Twistzz", "ropz"], coach: "RobbaN" },
+  vitality_2025_dynasty: { name: "Vitality 2025 奥斯汀王朝", short: "VIT25", isLegend: true, nicks: ["apEX", "ZywOo", "flameZ", "mezii", "ropz"], coach: "XTQZZZ" },
+  spirit_2024_dynasty: { name: "Spirit 2024 卡托+上海王朝", short: "SPI24", isLegend: true, nicks: ["chopper", "sh1ro", "donk", "magixx", "zont1x"], coach: "hally" },
+  sk_2016_dynasty: { name: "SK / LG 2016 巴西双冠王朝", short: "SK16", isLegend: true, nicks: ["FalleN", "coldzera", "fer", "fnx", "TACO"], coach: "zews" },
+  fnatic_2015_dynasty: { name: "Fnatic 2015 瑞典三冠王朝", short: "FNC15", isLegend: true, nicks: ["pronax", "JW", "olofmeister", "flusha", "KRIMZ"], coach: "vuggo" },
+  nip_2014_legend: { name: "NiP 2014 科隆传奇之师", short: "NIP14", isLegend: true, nicks: ["Xizt", "f0rest", "friberg", "GeT_RiGhT", "olofmeister"], coach: "THREAT" },
+  vp_golden_legend: { name: "Virtus.pro 波兰黄金五人组", short: "VP14", isLegend: true, nicks: ["TaZ", "pashaBiceps", "Snax", "NEO", "siuhy"], coach: "kuben" },
+  liquid_2019_dynasty: { name: "Liquid 2019 63天大满贯", short: "TL19", isLegend: true, nicks: ["nitr0", "NAF", "EliGE", "Twistzz", "tarik"], coach: "adreN" },
+  french_legend: { name: "法国超级银河战舰传奇", short: "FR★", isLegend: true, nicks: ["apEX", "kennyS", "shox", "ScreaM", "NBK-"], coach: "XTQZZZ" },
+  heroic_2022_legend: { name: "HEROIC 2022 丹麦铁军", short: "HERO", isLegend: true, nicks: ["cadiaN", "stavn", "jabbi", "TeSeS", "sjuush"], coach: "Xizt" },
+  legend_cn: { name: "CN 传奇全明星", short: "CN★", isLegend: true, nicks: ["advent", "JamYoung", "Moseyuh", "Mercury", "somebody"], coach: "zhokiNg" },
+  // === 现役一线豪门 ===
+  vitality: { name: "Team Vitality", short: "VIT", isLegend: false, nicks: ["apEX", "ZywOo", "flameZ", "mezii", "ropz"], coach: "XTQZZZ" },
+  spirit: { name: "Team Spirit", short: "SPI", isLegend: false, nicks: ["chopper", "sh1ro", "donk", "magixx", "zont1x"], coach: "hally" },
+  faze: { name: "FaZe Clan", short: "FAZE", isLegend: false, nicks: ["karrigan", "broky", "rain", "frozen", "EliGE"], coach: "NEO" },
+  navi: { name: "Natus Vincere", short: "NAVI", isLegend: false, nicks: ["Aleksib", "w0nderful", "iM", "b1t", "jL"], coach: "B1ad3" },
+  g2: { name: "G2 Esports", short: "G2", isLegend: false, nicks: ["Snax", "m0NESY", "malbsMd", "NiKo", "huNter-"], coach: "TaZ" },
+  mouz: { name: "MOUZ", short: "MOUZ", isLegend: false, nicks: ["Brollan", "torzsi", "xertioN", "Spinx", "Jimpphat"], coach: "sycrone" },
+  mongolz: { name: "The MongolZ", short: "MGLZ", isLegend: false, nicks: ["bLitz", "910", "Senzu", "Techno", "mzinho"], coach: "maaRaa" },
 };
 
 function applyPresetMy(key) {
   const p = PRESETS[key];
-  const useLeg = key.includes("legend") || key.includes("dynasty");
+  if (!p) return;
+  const useLeg = !!p.isLegend;
   p.nicks.forEach((n, i) => { myDraft[i] = findPlayer(n, useLeg); });
-  myDraft[5] = findCoach(p.coach);
+  myDraft[5] = findCoach(p.coach, useLeg);
   activeSlotIdx = 0;
   inspectedCard = myDraft[1];
   renderDraftSlots();
@@ -2346,10 +2404,11 @@ function applyPresetMy(key) {
 
 function applyPresetOpp(key) {
   const p = PRESETS[key];
+  if (!p) return;
   oppTeamName = p.name; oppShort = p.short;
-  const useLeg = key.includes("dynasty");
+  const useLeg = !!p.isLegend;
   oppRoster = p.nicks.map(n => findPlayer(n, useLeg));
-  oppCoach = findCoach(p.coach);
+  oppCoach = findCoach(p.coach, useLeg);
   renderOppPanel();
   refreshFocusDropdowns();
 }
@@ -2495,13 +2554,26 @@ function draftCardById(id) {
 }
 
 function renderOppPanel() {
-  document.getElementById("oppMiniList").innerHTML = oppRoster.map((p, i) => `
-    <div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid var(--sim-border)">
-      <span style="font-family:var(--font-display);font-weight:800;color:var(--accent-gold);min-width:24px">${p.ovr}</span>
-      <span style="font-weight:800;font-size:13px;flex:1">${p.nickname}</span>
-      <span style="font-size:11px;color:var(--sim-muted)">${DRAFT_SLOTS[i].key}</span>
-    </div>`).join("") + `
-    <div style="font-size:11px;color:var(--sim-accent);padding:4px 8px">🎓 主教练：${oppCoach?.nickname || "-"} (OVR ${oppCoach?.ovr || 80})</div>`;
+  const avgOvr = oppRoster.length ? (oppRoster.reduce((s, p) => s + p.ovr, 0) / oppRoster.length).toFixed(1) : "-";
+  const hasLegend = oppRoster.some(p => p.poolGroup === "legend_player");
+  document.getElementById("oppMiniList").innerHTML =
+    `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:8px;background:rgba(228,190,115,0.08);border:1px solid rgba(228,190,115,0.22);font-size:11px;margin-bottom:2px">
+      <span style="font-weight:800;color:${hasLegend ? '#fde68a' : '#93c5fd'}">${hasLegend ? '🏆 传奇王朝阵容' : '⚔️ 现役一线阵容'}</span>
+      <span style="color:var(--sim-muted)">首发均分 <b style="color:#fff">${avgOvr}</b></span>
+    </div>` +
+    oppRoster.map((p, i) => {
+      const isLeg = p.poolGroup === "legend_player";
+      return `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.04);border:1px solid ${isLeg ? 'rgba(228,190,115,0.3)' : 'var(--sim-border)'}">
+        <span style="font-family:var(--font-display);font-weight:900;color:${isLeg ? '#fde047' : '#93c5fd'};min-width:24px">${p.ovr}</span>
+        <span style="font-weight:800;font-size:13px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.nickname}</span>
+        ${isLeg ? '<span style="font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(245,158,11,0.18);color:#fde68a;font-weight:800">传奇</span>' : ''}
+        <span style="font-size:11px;color:var(--sim-muted)">${DRAFT_SLOTS[i].key}</span>
+      </div>`;
+    }).join("") +
+    `<div style="font-size:11px;color:${oppCoach?.poolGroup === 'legend_coach' ? '#fde68a' : 'var(--sim-accent)'};padding:4px 8px;display:flex;justify-content:space-between">
+      <span>🎓 主教练：${oppCoach?.nickname || "-"} ${oppCoach?.poolGroup === 'legend_coach' ? '(传奇教头)' : ''}</span>
+      <b>OVR ${oppCoach?.ovr || 80}</b>
+    </div>`;
 }
 
 function refreshFocusDropdowns() {
@@ -2577,20 +2649,12 @@ function banMap(key) {
   }
   renderVeto();
 }
-function quickPickMap(key) {
-  vetoMaps.forEach(m => { m.banned = m.key !== key; m.picked = m.key === key; });
-  pickedMapKey = key;
-  const topo = MAP_TOPOS[key];
-  document.getElementById("finalMapLabel").textContent = `🗺️ 决胜图：${topo.name}（${topo.nameZh}）${topo.dualLayer ? " [上下双层]" : ""}`;
-  document.getElementById("sidePickBox").classList.remove("hidden");
-  renderVeto();
-}
 
 // =========================================================================
 // STAGE 3: TICK-BY-TICK SPATIAL SIMULATION ENGINE (ZERO PHANTOM KILLS!)
 // =========================================================================
 let M = null;
-let animState = { playing: false, paused: false, speed: 1, round: null, elapsedSec: 0, totalSec: 90, lastTs: 0, rafId: null, radarImgs: {}, layerMode: "auto" };
+let animState = { playing: false, paused: false, autoPlay: false, autoTimer: null, speed: 1, round: null, elapsedSec: 0, totalSec: 90, lastTs: 0, rafId: null, radarImgs: {}, layerMode: "auto" };
 
 function mkTeamState(name, shortName, roster, coach, side, isHuman, focus) {
   return {
@@ -2642,8 +2706,17 @@ function setSpeed(s) {
   [1, 2, 4].forEach(x => document.getElementById("spd" + x).classList.toggle("active", x === s));
 }
 function togglePlayPause() {
+  if (!animState.playing) return;
   animState.paused = !animState.paused;
-  document.getElementById("btnPausePlay").textContent = animState.paused ? "▶ 继续" : "⏸ 暂停";
+  if (!animState.paused) animState.lastTs = performance.now();
+  document.getElementById("btnPausePlay").textContent = animState.paused ? "▶ 继续回放" : "⏸ 暂停回放";
+}
+function toggleAutoPlay() {
+  animState.autoPlay = !animState.autoPlay;
+  document.getElementById("btnAutoPlay").classList.toggle("active", animState.autoPlay);
+  if (animState.autoPlay && !animState.playing && M && !isMatchFinished()) {
+    playNextRound();
+  }
 }
 
 function checkDecisionTrigger() {
@@ -2714,9 +2787,14 @@ function isMatchFinished() {
 }
 
 function playNextRound() {
-  if (animState.playing) return;
+  if (animState.autoTimer) { clearTimeout(animState.autoTimer); animState.autoTimer = null; }
+  // If user clicks Next Round while a round is still playing/paused, finish it cleanly instead of stalling!
+  if (animState.playing && animState.round) {
+    skipCurrentRound();
+  }
   if (isMatchFinished()) { showPostMatch(); return; }
-  if (M.roundNumber === 12) {
+  if (M.roundNumber === 12 && !M._halftimeSwapped) {
+    M._halftimeSwapped = true;
     [M.teamA, M.teamB].forEach(t => {
       t.side = t.side === "CT" ? "T" : "CT";
       t.timeoutsLeft = 2; t.lossStreak = 0;
@@ -3155,57 +3233,78 @@ function addFeed(cls, msg) {
 }
 
 function launchRoundAnimation() {
+  if (animState.rafId) { cancelAnimationFrame(animState.rafId); animState.rafId = null; }
+  if (animState.autoTimer) { clearTimeout(animState.autoTimer); animState.autoTimer = null; }
   const R = simulateSpatialRound();
   animState.round = R;
   animState.playing = true;
   animState.paused = false;
   animState.elapsedSec = 0;
-  animState.totalSec = R.endTime;
+  animState.totalSec = Math.max(8, Number(R.endTime) || 40);
   animState.lastTs = performance.now();
   document.getElementById("killFeedOverlay").innerHTML = "";
-  document.getElementById("btnNextRound").disabled = true;
-  document.getElementById("btnPausePlay").textContent = "⏸ 暂停";
+  const nextBtn = document.getElementById("btnNextRound");
+  nextBtn.disabled = false;
+  nextBtn.textContent = "⏭ 跳至下一局";
+  document.getElementById("btnPausePlay").textContent = "⏸ 暂停回放";
 
   addFeed("", `🎬 第 ${R.rNum} 局：${R.T.shortName}(T) 「${R.planT.nameZh}」 vs ${R.CT.shortName}(CT) 「${R.planCT.nameZh}」`);
 
   const step = (now) => {
-    const dt = Math.min(0.08, (now - animState.lastTs) / 1000);
-    animState.lastTs = now;
-    if (!animState.paused) {
-      animState.elapsedSec += dt * 4.8 * animState.speed;
-    }
-    const t = Math.min(animState.totalSec, animState.elapsedSec);
-    renderRadarAtTime(R, t);
-    renderWingsAtTime(R, t);
-    updateScoreboardUI(Math.max(0, Math.round(115 - t)), R.plantTime !== null && t >= R.plantTime);
+    if (!animState.playing || animState.round !== R) return;
+    try {
+      const rawDt = (now - animState.lastTs) / 1000;
+      const dt = Math.max(0.004, Math.min(0.08, Number.isFinite(rawDt) ? rawDt : 0.016));
+      animState.lastTs = now;
+      if (!animState.paused) {
+        animState.elapsedSec += dt * 4.8 * animState.speed;
+      }
+      const t = Math.min(animState.totalSec, animState.elapsedSec);
+      renderRadarAtTime(R, t);
+      renderWingsAtTime(R, t);
+      updateScoreboardUI(Math.max(0, Math.round(115 - t)), R.plantTime !== null && t >= R.plantTime);
 
-    if (t >= animState.totalSec) {
+      if (t >= animState.totalSec) {
+        finishRoundPlayback(R);
+        return;
+      }
+      animState.rafId = requestAnimationFrame(step);
+    } catch (err) {
+      console.error("[match-sim] render error:", err);
       finishRoundPlayback(R);
-      return;
     }
-    animState.rafId = requestAnimationFrame(step);
   };
   animState.rafId = requestAnimationFrame(step);
 }
 
 function skipCurrentRound() {
   if (!animState.playing || !animState.round) return;
-  cancelAnimationFrame(animState.rafId);
+  if (animState.rafId) { cancelAnimationFrame(animState.rafId); animState.rafId = null; }
   const R = animState.round;
-  renderRadarAtTime(R, R.endTime);
-  renderWingsAtTime(R, R.endTime);
+  try {
+    renderRadarAtTime(R, R.endTime);
+    renderWingsAtTime(R, R.endTime);
+  } catch (err) { console.error(err); }
   finishRoundPlayback(R);
 }
 
 function finishRoundPlayback(R) {
+  if (animState.rafId) { cancelAnimationFrame(animState.rafId); animState.rafId = null; }
   animState.playing = false;
-  document.getElementById("btnNextRound").disabled = false;
+  animState.paused = false;
+  if (M) M._decidedThisRound = false;
+  const nextBtn = document.getElementById("btnNextRound");
+  nextBtn.disabled = false;
+  nextBtn.textContent = isMatchFinished() ? "🏆 查看赛后复盘" : "▶ 下一局";
+  document.getElementById("btnPausePlay").textContent = "⏸ 暂停回放";
   updateScoreboardUI(0, false);
   const wName = R.winnerSide === "T" ? R.T.shortName : R.CT.shortName;
   const rsn = { elimination: "全歼", bomb_exploded: "C4引爆", bomb_defused: "拆包", time_expired: "时间耗尽" }[R.endReason] || "";
   addFeed("plant", `🏁 第 ${R.rNum} 局结束：${wName} (${R.winnerSide}) ${rsn}获胜！比分 ${M.teamA.score} : ${M.teamB.score}`);
   document.getElementById("roundCaptionBar").textContent = `第 ${R.rNum} 局结束（${wName} ${rsn}胜）— 点击「下一局」`;
-  if (isMatchFinished()) document.getElementById("btnNextRound").textContent = "🏆 查看赛后 HLTV 复盘";
+  if (animState.autoPlay && !isMatchFinished()) {
+    animState.autoTimer = setTimeout(() => { playNextRound(); }, 1100);
+  }
 }
 
 function updateScoreboardUI(remSec, isC4) {
