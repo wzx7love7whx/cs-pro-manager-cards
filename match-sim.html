@@ -1465,6 +1465,26 @@ body {
 .map-meta { padding: 10px 12px; }
 .badge-dual { position: absolute; top: 8px; right: 8px; background: rgba(168,85,247,0.92); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
 
+.veto-badge {
+  position: absolute; top: 8px; left: 8px; font-size: 10px; font-weight: 900; padding: 3px 8px;
+  border-radius: 999px; letter-spacing: 0.4px; z-index: 4;
+}
+.veto-badge.ban { background: rgba(239,68,68,0.9); color: #fff; }
+.veto-badge.pick-my { background: rgba(34,197,94,0.92); color: #052e16; }
+.veto-badge.pick-opp { background: rgba(56,189,248,0.92); color: #082f49; }
+.veto-badge.decider { background: linear-gradient(90deg, #f59e0b, #fde047); color: #1c1917; }
+.series-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  background: rgba(15,22,36,0.92); border: 1px solid rgba(228,190,115,0.28); border-radius: 12px;
+  padding: 8px 16px; margin-bottom: 10px; font-size: 12px;
+}
+.series-map-pill {
+  padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--sim-border); background: rgba(255,255,255,0.04); color: var(--sim-muted);
+}
+.series-map-pill.current { border-color: var(--accent-gold); color: var(--accent-gold); background: rgba(228,190,115,0.12); }
+.series-map-pill.done { border-color: rgba(34,197,94,0.45); color: #4ade80; }
+
 /* ================= STAGE 3: BROADCAST MATCH STUDIO ================= */
 .sb-major {
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 14px;
@@ -1571,10 +1591,11 @@ table.sb-table th { color: var(--sim-muted); font-size: 11px; }
     <span class="pill">MR12 赛事模拟</span>
   </div>
   <div class="nav-steps">
-    <div class="step-chip active" id="navStep1">1. 阵容征召</div>
-    <div class="step-chip" id="navStep2">2. 地图 BP</div>
-    <div class="step-chip" id="navStep3">3. 实时演播</div>
-    <div class="step-chip" id="navStep4">4. 赛后复盘</div>
+    <div class="step-chip active" id="navStep1">1. 我方阵容</div>
+    <div class="step-chip" id="navStep2">2. 对手阵容</div>
+    <div class="step-chip" id="navStep3">3. 赛制与 BP</div>
+    <div class="step-chip" id="navStep4">4. 实时演播</div>
+    <div class="step-chip" id="navStep5">5. 赛后复盘</div>
   </div>
   <div>
     <a href="index.html" class="btn" style="text-decoration:none">🃏 返回牌库图鉴</a>
@@ -1582,42 +1603,17 @@ table.sb-table th { color: var(--sim-muted); font-size: 11px; }
 </header>
 
 <div class="sim-container">
-  <!-- STAGE 1: AUTHENTIC FORGED SHIELD CARD DRAFT + INSPECTOR -->
+  <!-- STAGE 1 & 2: UNIFIED AUTHENTIC FORGED SHIELD CARD DRAFT (MY TEAM / OPPONENT TEAM) -->
   <section id="stage1">
     <div class="draft-top-bar">
       <div>
-        <div style="font-size:15px;font-weight:900;color:#fde68a">⚔️ 冠军征召台 · 5 名首发选手 + 1 名主教练</div>
+        <div style="font-size:15px;font-weight:900;color:#fde68a" id="draftStageTitle">⚔️ 第一步：组建我方 5+1 冠军阵容</div>
         <div style="font-size:12px;color:var(--sim-muted);margin-top:2px" id="draftGuideText">当前位置：<strong style="color:#fde68a">① IGL 指挥</strong> — 单击牌库检视详情，双击或在右侧点「征召入阵」</div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <select class="lib-select" id="myPresetSelect" onchange="if(this.value) applyPresetMy(this.value)" style="min-width:210px">
-          <option value="">⚡ 快速套用豪门 / 传奇阵容...</option>
-          <optgroup label="🏆 王朝与传奇战队（传奇卡）">
-            <option value="astralis_dynasty">Astralis 18-19 黄金王朝</option>
-            <option value="navi_2021_dynasty">NAVI 2021 斯德哥尔摩王朝</option>
-            <option value="faze_2022_dynasty">FaZe 2022 安特卫普大满贯</option>
-            <option value="vitality_2025_dynasty">Vitality 2025 奥斯汀王朝</option>
-            <option value="spirit_2024_dynasty">Spirit 2024 卡托+上海王朝</option>
-            <option value="sk_2016_dynasty">SK / LG 2016 巴西双冠王朝</option>
-            <option value="fnatic_2015_dynasty">Fnatic 2015 瑞典三冠王朝</option>
-            <option value="nip_2014_legend">NiP 2014 科隆传奇之师</option>
-            <option value="vp_golden_legend">Virtus.pro 波兰黄金五人组</option>
-            <option value="liquid_2019_dynasty">Liquid 2019 极速大满贯</option>
-            <option value="french_legend">法国超级银河战舰传奇</option>
-            <option value="heroic_2022_legend">HEROIC 2022 丹麦铁军</option>
-            <option value="legend_cn">CN 传奇全明星</option>
-          </optgroup>
-          <optgroup label="⚔️ 现役一线豪门">
-            <option value="vitality">Team Vitality（现役）</option>
-            <option value="spirit">Team Spirit（现役）</option>
-            <option value="navi">Natus Vincere（现役）</option>
-            <option value="faze">FaZe Clan（现役）</option>
-            <option value="g2">G2 Esports（现役）</option>
-            <option value="mouz">MOUZ（现役）</option>
-            <option value="mongolz">The MongolZ（现役）</option>
-          </optgroup>
-        </select>
-        <button class="btn btn-gold" id="btnGoVeto" onclick="goStage2()">下一步：赛前地图 BP →</button>
+        <select class="lib-select" id="teamPresetSelect" onchange="if(this.value) applyPresetForActiveSide(this.value)" style="min-width:250px"></select>
+        <button class="btn hidden" id="btnDraftPrev" onclick="goDraftSide('my')">← 返回调整我方阵容</button>
+        <button class="btn btn-gold" id="btnDraftNext" onclick="advanceFromDraft()">下一步：组建对手阵容 →</button>
       </div>
     </div>
 
@@ -1650,11 +1646,11 @@ table.sb-table th { color: var(--sim-muted); font-size: 11px; }
         <div class="lib-cards-grid" id="cardLibraryGrid"></div>
       </div>
 
-      <!-- Right: Card Detail Inspector & Opponent Focus -->
+      <!-- Right: Card Detail Inspector & Tactical Focus -->
       <div class="inspector-panel">
         <div class="insp-tabs">
           <button class="insp-tab active" id="tabBtnInsp" onclick="switchRightTab('insp')">🔍 卡面详情检视</button>
-          <button class="insp-tab" id="tabBtnOpp" onclick="switchRightTab('opp')">🛡️ 对手与赛前盯防</button>
+          <button class="insp-tab" id="tabBtnOpp" onclick="switchRightTab('opp')">🎯 赛前针对性执教</button>
         </div>
 
         <div id="rightTabInsp">
@@ -1663,35 +1659,6 @@ table.sb-table th { color: var(--sim-muted); font-size: 11px; }
         </div>
 
         <div id="rightTabOpp" class="hidden">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
-            <strong style="font-size:13px;white-space:nowrap">挑战对手</strong>
-            <select class="lib-select" id="oppPresetSelect" onchange="applyPresetOpp(this.value)" style="flex:1;min-width:0">
-              <optgroup label="🏆 王朝与传奇战队（传奇卡）">
-                <option value="astralis_dynasty">Astralis 18-19 黄金王朝 (96+)</option>
-                <option value="navi_2021_dynasty">NAVI 2021 斯德哥尔摩王朝 (s1mple 99)</option>
-                <option value="faze_2022_dynasty">FaZe 2022 安特卫普大满贯</option>
-                <option value="vitality_2025_dynasty">Vitality 2025 奥斯汀王朝 (ZywOo 98)</option>
-                <option value="spirit_2024_dynasty">Spirit 2024 卡托+上海王朝 (donk 99)</option>
-                <option value="sk_2016_dynasty">SK / LG 2016 巴西双冠王朝</option>
-                <option value="fnatic_2015_dynasty">Fnatic 2015 瑞典三冠王朝</option>
-                <option value="nip_2014_legend">NiP 2014 科隆传奇之师</option>
-                <option value="vp_golden_legend">Virtus.pro 波兰黄金五人组</option>
-                <option value="liquid_2019_dynasty">Liquid 2019 63天大满贯</option>
-                <option value="french_legend">法国超级银河战舰 (kennyS/shox)</option>
-                <option value="heroic_2022_legend">HEROIC 2022 丹麦铁军 (cadiaN)</option>
-                <option value="legend_cn">CN 传奇全明星</option>
-              </optgroup>
-              <optgroup label="⚔️ 现役一线豪门">
-                <option value="spirit" selected>Team Spirit（现役 · donk）</option>
-                <option value="vitality">Team Vitality（现役 · ZywOo）</option>
-                <option value="navi">Natus Vincere（现役 · b1t）</option>
-                <option value="faze">FaZe Clan（现役 · frozen）</option>
-                <option value="g2">G2 Esports（现役 · m0NESY）</option>
-                <option value="mouz">MOUZ（现役 · torzsi）</option>
-                <option value="mongolz">The MongolZ（现役黑马）</option>
-              </optgroup>
-            </select>
-          </div>
           <div id="oppMiniList" style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px"></div>
           <div style="border-top:1px solid var(--sim-border);padding-top:12px">
             <div style="font-size:12px;font-weight:800;margin-bottom:6px;color:var(--accent-gold)">🎯 赛前针对性执教指令</div>
@@ -1709,38 +1676,47 @@ table.sb-table th { color: var(--sim-muted); font-size: 11px; }
     </div>
   </section>
 
-  <!-- STAGE 2: MAP VETO -->
+  <!-- STAGE 3: SERIES FORMAT + MAP VETO -->
   <section id="stage2" class="hidden">
     <div class="card-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
         <div>
-          <h3 style="font-size:16px">🗺️ 赛前 BP 选图博弈（BO1）</h3>
+          <h3 style="font-size:16px" id="vetoTitle">🗺️ 赛前 BP 选图博弈（BO1）</h3>
           <p style="font-size:12px;color:var(--sim-muted);margin-top:4px" id="vetoPrompt">请点击一张地图进行 Ban，直到剩下最后一张决胜图</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <div style="display:flex;gap:4px">
+            <button class="layer-btn active" id="fmtBO1" onclick="setSeriesFormat(1)">BO1</button>
+            <button class="layer-btn" id="fmtBO3" onclick="setSeriesFormat(3)">BO3</button>
+            <button class="layer-btn" id="fmtBO5" onclick="setSeriesFormat(5)">BO5</button>
+          </div>
           <select class="lib-select" id="poolModeSelect" onchange="initVeto()">
             <option value="active_duty">现役 7 图（Mirage/Inferno/Nuke/Ancient/Anubis/Dust2/Train）</option>
             <option value="all">全库 11 图（含 Overpass/Vertigo/Cache/Cobblestone）</option>
           </select>
-          <button class="btn" onclick="backToStage1()">← 返回调整阵容</button>
+          <button class="btn" onclick="goDraftSide('opp')">← 返回调整对手</button>
         </div>
       </div>
       <div class="veto-grid" id="vetoGrid"></div>
       <div id="sidePickBox" class="hidden" style="margin-top:16px;padding:14px;border-radius:10px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.35);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
         <div>
-          <strong id="finalMapLabel">决胜图已定</strong>
-          <span style="font-size:12px;color:var(--sim-muted);margin-left:10px">请选择我方上半场首发阵营：</span>
+          <strong id="finalMapLabel">图池已定</strong>
+          <span style="font-size:12px;color:var(--sim-muted);margin-left:10px">请选择首张地图我方首发阵营：</span>
         </div>
         <div style="display:flex;gap:10px">
-          <button class="btn" style="border-color:var(--ct-blue);color:var(--ct-blue)" onclick="startMatch('CT')">🛡️ 我方先守 CT</button>
-          <button class="btn" style="border-color:var(--t-gold);color:var(--t-gold)" onclick="startMatch('T')">💣 我方先攻 T</button>
+          <button class="btn" style="border-color:var(--ct-blue);color:var(--ct-blue)" onclick="startSeries('CT')">🛡️ 我方先守 CT</button>
+          <button class="btn" style="border-color:var(--t-gold);color:var(--t-gold)" onclick="startSeries('T')">💣 我方先攻 T</button>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- STAGE 3: BROADCAST 2D RADAR & LIVE MATCH -->
+  <!-- STAGE 4: BROADCAST 2D RADAR & LIVE MATCH -->
   <section id="stage3" class="hidden">
+    <div class="series-bar hidden" id="seriesBar">
+      <div style="font-weight:900;color:var(--accent-gold)" id="seriesScoreText">BO3 · 图 1/3 · 大比分 0 : 0</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="seriesMapPills"></div>
+    </div>
     <div class="sb-major">
       <div class="sb-team">
         <div>
@@ -2334,12 +2310,17 @@ const DRAFT_SLOTS = [
 ];
 
 let myDraft = [null, null, null, null, null, null];
+let oppDraft = [null, null, null, null, null, null];
+let draftSide = "my"; // "my" | "opp"
 let activeSlotIdx = 0;
 let inspectedCard = null;
-let oppRoster = [];
-let oppCoach = null;
+let myTeamName = "Team Vitality";
+let myShort = "VIT";
 let oppTeamName = "Team Spirit";
 let oppShort = "SPI";
+
+function getActiveDraft() { return draftSide === "my" ? myDraft : oppDraft; }
+function getOppPlayers() { return oppDraft.slice(0, 5).filter(Boolean); }
 
 function switchRightTab(tab) {
   document.getElementById("tabBtnInsp").classList.toggle("active", tab === "insp");
@@ -2363,8 +2344,7 @@ function findCoach(nick, preferLegend = false) {
   return cands.find(c => c.poolGroup === "base_coach") || cands[0] || DB_COACHES[0];
 }
 
-const PRESETS = {
-  // === 王朝与传奇战队（优先传奇卡 / 传奇教练卡）===
+const LEGEND_PRESETS = {
   astralis_dynasty: { name: "Astralis 18-19 黄金王朝", short: "AST", isLegend: true, nicks: ["gla1ve", "device", "dupreeh", "Magisk", "Xyp9x"], coach: "zonic" },
   navi_2021_dynasty: { name: "NAVI 2021 斯德哥尔摩王朝", short: "NAVI21", isLegend: true, nicks: ["Boombl4", "s1mple", "electronic", "b1t", "flamie"], coach: "B1ad3" },
   faze_2022_dynasty: { name: "FaZe 2022 安特卫普大满贯", short: "FAZE22", isLegend: true, nicks: ["karrigan", "broky", "rain", "Twistzz", "ropz"], coach: "RobbaN" },
@@ -2375,58 +2355,141 @@ const PRESETS = {
   nip_2014_legend: { name: "NiP 2014 科隆传奇之师", short: "NIP14", isLegend: true, nicks: ["Xizt", "f0rest", "friberg", "GeT_RiGhT", "olofmeister"], coach: "THREAT" },
   vp_golden_legend: { name: "Virtus.pro 波兰黄金五人组", short: "VP14", isLegend: true, nicks: ["TaZ", "pashaBiceps", "Snax", "NEO", "siuhy"], coach: "kuben" },
   liquid_2019_dynasty: { name: "Liquid 2019 63天大满贯", short: "TL19", isLegend: true, nicks: ["nitr0", "NAF", "EliGE", "Twistzz", "tarik"], coach: "adreN" },
-  french_legend: { name: "法国超级银河战舰传奇", short: "FR★", isLegend: true, nicks: ["apEX", "kennyS", "shox", "ScreaM", "NBK-"], coach: "XTQZZZ" },
+  gambit_2021_dynasty: { name: "Gambit 2021 线上统治王朝", short: "GMB21", isLegend: true, nicks: ["nafany", "sh1ro", "Ax1Le", "Hobbit", "fame"], coach: "groove" },
+  faze_2018_legend: { name: "FaZe 2018 银河战舰", short: "FAZE18", isLegend: true, nicks: ["karrigan", "GuardiaN", "NiKo", "olofmeister", "rain"], coach: "RobbaN" },
+  g2_2023_legend: { name: "G2 2023 卡托+科隆双冠", short: "G223", isLegend: true, nicks: ["HooXi", "m0NESY", "NiKo", "huNter-", "jks"], coach: "TaZ" },
+  c9_2018_legend: { name: "Cloud9 2018 波士顿 Major", short: "C918", isLegend: true, nicks: ["tarik", "Skadoodle", "autimatic", "EliGE", "NAF"], coach: "adreN" },
+  envyus_2015_legend: { name: "EnVyUs 2015 法国 Major 冠军", short: "NV15", isLegend: true, nicks: ["Happy", "kennyS", "apEX", "NBK-", "shox"], coach: "XTQZZZ" },
+  french_legend: { name: "法国超级全明星传奇", short: "FR★", isLegend: true, nicks: ["apEX", "kennyS", "shox", "ScreaM", "NBK-"], coach: "XTQZZZ" },
   heroic_2022_legend: { name: "HEROIC 2022 丹麦铁军", short: "HERO", isLegend: true, nicks: ["cadiaN", "stavn", "jabbi", "TeSeS", "sjuush"], coach: "Xizt" },
   legend_cn: { name: "CN 传奇全明星", short: "CN★", isLegend: true, nicks: ["advent", "JamYoung", "Moseyuh", "Mercury", "somebody"], coach: "zhokiNg" },
-  // === 现役一线豪门 ===
-  vitality: { name: "Team Vitality", short: "VIT", isLegend: false, nicks: ["apEX", "ZywOo", "flameZ", "mezii", "ropz"], coach: "XTQZZZ" },
-  spirit: { name: "Team Spirit", short: "SPI", isLegend: false, nicks: ["chopper", "sh1ro", "donk", "magixx", "zont1x"], coach: "hally" },
-  faze: { name: "FaZe Clan", short: "FAZE", isLegend: false, nicks: ["karrigan", "broky", "rain", "frozen", "EliGE"], coach: "NEO" },
-  navi: { name: "Natus Vincere", short: "NAVI", isLegend: false, nicks: ["Aleksib", "w0nderful", "iM", "b1t", "jL"], coach: "B1ad3" },
-  g2: { name: "G2 Esports", short: "G2", isLegend: false, nicks: ["Snax", "m0NESY", "malbsMd", "NiKo", "huNter-"], coach: "TaZ" },
-  mouz: { name: "MOUZ", short: "MOUZ", isLegend: false, nicks: ["Brollan", "torzsi", "xertioN", "Spinx", "Jimpphat"], coach: "sycrone" },
-  mongolz: { name: "The MongolZ", short: "MGLZ", isLegend: false, nicks: ["bLitz", "910", "Senzu", "Techno", "mzinho"], coach: "maaRaa" },
 };
 
-function applyPresetMy(key) {
+const ACTIVE_PRESETS = (() => {
+  const byTeam = {};
+  DB_PLAYERS.filter(p => p.poolGroup === "base_player" && p.team && p.team !== "NONE").forEach(p => {
+    (byTeam[p.team] = byTeam[p.team] || []).push(p);
+  });
+  const list = [];
+  for (const [teamName, players] of Object.entries(byTeam)) {
+    if (players.length < 5) continue;
+    const sorted = [...players].sort((a, b) => b.ovr - a.ovr);
+    const chosen = [];
+    const used = new Set();
+    const pickRole = (role) => {
+      const hit = sorted.find(p => !used.has(p.id) && p.role === role);
+      if (hit) { used.add(hit.id); return hit; }
+      return null;
+    };
+    const igl = pickRole("IGL"), awp = pickRole("AWP"), ent = pickRole("Entry"), rif = pickRole("Rifler");
+    const lrk = pickRole("Lurker") || pickRole("Anchor");
+    [igl, awp, ent, rif, lrk].forEach(x => { if (x) chosen.push(x); });
+    for (const p of sorted) {
+      if (chosen.length >= 5) break;
+      if (!used.has(p.id)) { used.add(p.id); chosen.push(p); }
+    }
+    const avgOvr = chosen.reduce((s, p) => s + p.ovr, 0) / 5;
+    const coach = DB_COACHES.find(c => c.poolGroup === "base_coach" && (c.team || "").toLowerCase() === teamName.toLowerCase()) || DB_COACHES[0];
+    const key = "act_" + teamName.replace(/[^a-zA-Z0-9]/g, "_").toLowerCase();
+    const short = teamName.replace(/[^A-Z0-9]/g, "").slice(0, 5) || teamName.slice(0, 4).toUpperCase();
+    list.push({ key, name: teamName, short, isLegend: false, avgOvr, cards: chosen, coach });
+  }
+  list.sort((a, b) => b.avgOvr - a.avgOvr);
+  return Object.fromEntries(list.map(x => [x.key, x]));
+})();
+
+const PRESETS = { ...LEGEND_PRESETS, ...ACTIVE_PRESETS };
+
+function populateTeamPresetSelect() {
+  const sel = document.getElementById("teamPresetSelect");
+  const legOpts = Object.entries(LEGEND_PRESETS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
+  const actOpts = Object.entries(ACTIVE_PRESETS).map(([k, p]) => `<option value="${k}">${p.name} (均分 ${p.avgOvr.toFixed(1)})</option>`).join("");
+  sel.innerHTML = `<option value="">⚡ 套用${draftSide === "my" ? "我方" : "对手"}预设战队（全部现役 + 王朝传奇）...</option>
+    <optgroup label="🏆 王朝与传奇战队（18 支 · 传奇卡）">${legOpts}</optgroup>
+    <optgroup label="⚔️ 全部现役战队（${Object.keys(ACTIVE_PRESETS).length} 支 · 现役卡）">${actOpts}</optgroup>`;
+}
+
+function resolvePresetCards(key) {
   const p = PRESETS[key];
-  if (!p) return;
+  if (!p) return null;
+  if (p.cards) return { name: p.name, short: p.short, roster: [...p.cards], coach: p.coach };
   const useLeg = !!p.isLegend;
-  p.nicks.forEach((n, i) => { myDraft[i] = findPlayer(n, useLeg); });
-  myDraft[5] = findCoach(p.coach, useLeg);
+  return {
+    name: p.name, short: p.short,
+    roster: p.nicks.map(n => findPlayer(n, useLeg)),
+    coach: findCoach(p.coach, useLeg),
+  };
+}
+
+function applyPresetForActiveSide(key) {
+  const res = resolvePresetCards(key);
+  if (!res) return;
+  const arr = getActiveDraft();
+  res.roster.forEach((c, i) => { arr[i] = c; });
+  arr[5] = res.coach;
+  if (draftSide === "my") { myTeamName = res.name; myShort = res.short; }
+  else { oppTeamName = res.name; oppShort = res.short; }
   activeSlotIdx = 0;
-  inspectedCard = myDraft[1];
+  inspectedCard = arr[1];
   renderDraftSlots();
   renderLibrary();
   renderInspector(inspectedCard);
+  renderOppPanel();
   refreshFocusDropdowns();
 }
 
+function applyPresetMy(key) {
+  const prev = draftSide; draftSide = "my";
+  applyPresetForActiveSide(key);
+  draftSide = prev;
+}
 function applyPresetOpp(key) {
-  const p = PRESETS[key];
-  if (!p) return;
-  oppTeamName = p.name; oppShort = p.short;
-  const useLeg = !!p.isLegend;
-  oppRoster = p.nicks.map(n => findPlayer(n, useLeg));
-  oppCoach = findCoach(p.coach, useLeg);
+  const prev = draftSide; draftSide = "opp";
+  applyPresetForActiveSide(key);
+  draftSide = prev;
+}
+
+function goDraftSide(side) {
+  draftSide = side;
+  setNavStep(side === "my" ? 1 : 2);
+  document.getElementById("draftStageTitle").textContent = side === "my"
+    ? "⚔️ 第一步：组建我方 5+1 冠军阵容"
+    : `🛡️ 第二步：组建对手 5+1 挑战阵容（当前：${oppTeamName}）`;
+  document.getElementById("btnDraftPrev").classList.toggle("hidden", side === "my");
+  document.getElementById("btnDraftNext").textContent = side === "my" ? "下一步：组建对手阵容 →" : "下一步：赛制与地图 BP →";
+  populateTeamPresetSelect();
+  activeSlotIdx = 0;
+  inspectedCard = getActiveDraft()[1] || getActiveDraft()[0];
+  renderDraftSlots();
+  renderLibrary();
+  renderInspector(inspectedCard);
   renderOppPanel();
   refreshFocusDropdowns();
+}
+
+function advanceFromDraft() {
+  const arr = getActiveDraft();
+  if (arr.slice(0, 5).some(x => !x)) { alert("请先选齐 5 名首发选手！"); return; }
+  if (draftSide === "my") goDraftSide("opp");
+  else goStage3Veto();
 }
 
 function selectSlot(idx) {
   activeSlotIdx = idx;
   const slot = DRAFT_SLOTS[idx];
+  const arr = getActiveDraft();
   document.getElementById("draftGuideText").innerHTML =
-    `当前位置：<strong style="color:#fde68a">${slot.label}</strong> — 单击牌库检视完整金属卡面，双击或点击右侧「征召入阵」`;
-  if (myDraft[idx]) renderInspector(myDraft[idx]);
+    `[${draftSide === "my" ? "我方" : "对手"}] 当前位置：<strong style="color:#fde68a">${slot.label}</strong> — 单击牌库检视完整金属卡面，双击或点击右侧「征召入阵」`;
+  if (arr[idx]) renderInspector(arr[idx]);
   renderDraftSlots();
   renderLibrary();
 }
 
 function renderDraftSlots() {
+  const arr = getActiveDraft();
   const box = document.getElementById("myDraftSlots");
   box.innerHTML = DRAFT_SLOTS.map((sl, i) => {
-    const picked = myDraft[i];
+    const picked = arr[i];
     const cls = ["draft-slot", i === activeSlotIdx ? "active-pick" : "", picked ? "filled" : ""].join(" ");
     return `
       <div class="${cls}" onclick="selectSlot(${i})">
@@ -2435,7 +2498,7 @@ function renderDraftSlots() {
           <span>${i === activeSlotIdx ? "⚡ 当前" : picked ? "✓" : "空位"}</span>
         </div>
         ${picked
-          ? renderCardMarkup(picked, "slot" + i)
+          ? renderCardMarkup(picked, draftSide + "_slot" + i)
           : `<div class="slot-empty-body"><div class="slot-empty-icon">+</div><div style="font-size:11px">点击选人</div></div>`
         }
       </div>`;
@@ -2447,7 +2510,7 @@ function renderLibrary() {
   const q = document.getElementById("libSearch").value.trim().toLowerCase();
   const roleF = document.getElementById("libRole").value;
   const poolF = document.getElementById("libPool").value;
-  const usedIds = new Set(myDraft.filter(Boolean).map(x => x.id));
+  const usedIds = new Set(getActiveDraft().filter(Boolean).map(x => x.id));
 
   let list = slot.isCoach ? DB_COACHES : DB_PLAYERS;
   if (!slot.isCoach && roleF !== "ALL") {
@@ -2536,30 +2599,34 @@ function draftCardById(id) {
   if (!c) return;
   const slot = DRAFT_SLOTS[activeSlotIdx];
   if ((slot.isCoach && c.kind !== "coach") || (!slot.isCoach && c.kind !== "player")) return;
-  myDraft[activeSlotIdx] = c;
-  const nextEmpty = myDraft.findIndex((x, idx) => idx > activeSlotIdx && !x);
+  const arr = getActiveDraft();
+  arr[activeSlotIdx] = c;
+  const nextEmpty = arr.findIndex((x, idx) => idx > activeSlotIdx && !x);
   if (nextEmpty !== -1) activeSlotIdx = nextEmpty;
   else {
-    const anyEmpty = myDraft.findIndex(x => !x);
+    const anyEmpty = arr.findIndex(x => !x);
     if (anyEmpty !== -1) activeSlotIdx = anyEmpty;
   }
   const nxt = DRAFT_SLOTS[activeSlotIdx];
-  document.getElementById("draftGuideText").innerHTML = myDraft.every(Boolean)
-    ? `<strong style="color:#4ade80">✅ 5+1 冠军金属阵容已集齐！点击右上角「赛前地图 BP」开赛</strong>`
-    : `当前位置：<strong style="color:#fde68a">${nxt.label}</strong> — 单击牌库检视完整金属卡面，双击或点击右侧「征召入阵」`;
+  document.getElementById("draftGuideText").innerHTML = arr.every(Boolean)
+    ? `<strong style="color:#4ade80">✅ [${draftSide === "my" ? "我方" : "对手"}] 5+1 金属阵容已集齐！点击右上角继续下一步</strong>`
+    : `[${draftSide === "my" ? "我方" : "对手"}] 当前位置：<strong style="color:#fde68a">${nxt.label}</strong> — 单击牌库检视完整金属卡面，双击或点击右侧「征召入阵」`;
   renderDraftSlots();
   renderLibrary();
   renderInspector(c);
+  renderOppPanel();
   refreshFocusDropdowns();
 }
 
 function renderOppPanel() {
+  const oppRoster = getOppPlayers();
+  const oppCoach = oppDraft[5];
   const avgOvr = oppRoster.length ? (oppRoster.reduce((s, p) => s + p.ovr, 0) / oppRoster.length).toFixed(1) : "-";
   const hasLegend = oppRoster.some(p => p.poolGroup === "legend_player");
   document.getElementById("oppMiniList").innerHTML =
     `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:8px;background:rgba(228,190,115,0.08);border:1px solid rgba(228,190,115,0.22);font-size:11px;margin-bottom:2px">
-      <span style="font-weight:800;color:${hasLegend ? '#fde68a' : '#93c5fd'}">${hasLegend ? '🏆 传奇王朝阵容' : '⚔️ 现役一线阵容'}</span>
-      <span style="color:var(--sim-muted)">首发均分 <b style="color:#fff">${avgOvr}</b></span>
+      <span style="font-weight:800;color:${hasLegend ? '#fde68a' : '#93c5fd'}">${oppTeamName} · ${hasLegend ? '🏆 传奇王朝' : '⚔️ 现役'}</span>
+      <span style="color:var(--sim-muted)">均分 <b style="color:#fff">${avgOvr}</b></span>
     </div>` +
     oppRoster.map((p, i) => {
       const isLeg = p.poolGroup === "legend_player";
@@ -2577,6 +2644,7 @@ function renderOppPanel() {
 }
 
 function refreshFocusDropdowns() {
+  const oppRoster = getOppPlayers();
   const tSel = document.getElementById("focusTargetEnemy");
   tSel.innerHTML = '<option value="">不指定盯防（常规联防）</option>' +
     oppRoster.map(p => `<option value="${p.id}">重点盯防：${p.nickname} (OVR ${p.ovr})</option>`).join("");
@@ -2589,40 +2657,92 @@ function refreshFocusDropdowns() {
 }
 
 // =========================================================================
-// STAGE 2: MAP VETO
+// STAGE 3: SERIES FORMAT (BO1 / BO3 / BO5) + MAP VETO
 // =========================================================================
+let seriesFormat = 1; // 1 = BO1, 3 = BO3, 5 = BO5
 let vetoMaps = [];
-let pickedMapKey = null;
+let vetoSeq = [];
+let vetoStep = 0;
+let seriesMaps = []; // array of map keys in play order
+let seriesState = null;
 
 function setNavStep(n) {
-  [1, 2, 3, 4].forEach(i => {
-    document.getElementById("stage" + i).classList.toggle("hidden", i !== n);
+  const stageMap = { 1: "stage1", 2: "stage1", 3: "stage2", 4: "stage3", 5: "stage4" };
+  ["stage1", "stage2", "stage3", "stage4"].forEach(id => {
+    document.getElementById(id).classList.toggle("hidden", stageMap[n] !== id);
+  });
+  [1, 2, 3, 4, 5].forEach(i => {
     document.getElementById("navStep" + i).classList.toggle("active", i === n);
   });
 }
-function goStage2() {
-  if (myDraft.slice(0, 5).some(x => !x)) { alert("请先选齐 5 名首发选手！"); return; }
-  setNavStep(2); initVeto();
+function goStage3Veto() {
+  if (myDraft.slice(0, 5).some(x => !x)) { alert("请先选齐我方 5 名首发选手！"); return; }
+  if (oppDraft.slice(0, 5).some(x => !x)) { alert("请先选齐对手 5 名首发选手！"); return; }
+  setNavStep(3);
+  initVeto();
 }
-function backToStage1() { setNavStep(1); }
+function setSeriesFormat(fmt) {
+  seriesFormat = fmt;
+  [1, 3, 5].forEach(f => document.getElementById("fmtBO" + f).classList.toggle("active", f === fmt));
+  initVeto();
+}
 function avgMapScore(roster, mapKey) {
-  return Math.round(roster.reduce((s, p) => s + (p.mapPool?.[mapKey] ?? 75), 0) / roster.length);
+  return Math.round(roster.reduce((s, p) => s + (p.mapPool?.[mapKey] ?? 75), 0) / Math.max(1, roster.length));
 }
 function initVeto() {
   const mode = document.getElementById("poolModeSelect").value;
   const keys = Object.keys(MAP_TOPOS).filter(k => mode === "all" || MAP_TOPOS[k].pool === "active_duty");
-  vetoMaps = keys.map(k => ({ key: k, banned: false, picked: false }));
-  pickedMapKey = null;
+  vetoMaps = keys.map(k => ({ key: k, status: "open", order: 0 })); // status: open | ban | pick_my | pick_opp | decider
+  seriesMaps = [];
+  vetoStep = 0;
+
+  // Build real CS2 veto sequence for BO1 / BO3 / BO5
+  const n = keys.length;
+  vetoSeq = [];
+  if (seriesFormat === 1) {
+    for (let i = 0; i < Math.floor((n - 1) / 2); i++) vetoSeq.push("ban_my", "ban_opp");
+    if (vetoSeq.length < n - 1) vetoSeq.push("ban_my");
+  } else if (seriesFormat === 3) {
+    // Ban-Ban, Pick-Pick, Ban-Ban...(until 1 left)
+    vetoSeq.push("ban_my", "ban_opp", "pick_my", "pick_opp");
+    while (vetoSeq.length < n - 1) vetoSeq.push(vetoSeq.length % 2 === 0 ? "ban_my" : "ban_opp");
+  } else {
+    // BO5: Ban-Ban (more bans if 11 maps), then Pick-Pick-Pick-Pick, 1 decider left
+    const extraBans = Math.max(2, n - 5);
+    for (let i = 0; i < extraBans; i++) vetoSeq.push(i % 2 === 0 ? "ban_my" : "ban_opp");
+    vetoSeq.push("pick_my", "pick_opp", "pick_my", "pick_opp");
+  }
+
+  document.getElementById("vetoTitle").textContent = `🗺️ 赛前 BP 选图博弈（BO${seriesFormat}）`;
   document.getElementById("sidePickBox").classList.add("hidden");
+  updateVetoPrompt();
   renderVeto();
+}
+function updateVetoPrompt() {
+  const el = document.getElementById("vetoPrompt");
+  if (vetoStep >= vetoSeq.length) {
+    el.textContent = `BP 已完成！图序：${seriesMaps.map((k, i) => `图${i + 1} ${MAP_TOPOS[k].name}`).join(" → ")}`;
+    return;
+  }
+  const act = vetoSeq[vetoStep];
+  el.innerHTML = act === "ban_my"
+    ? `第 ${vetoStep + 1} 步：<strong style="color:#f87171">我方 Ban 图</strong>（请点击要移除的地图）`
+    : `第 ${vetoStep + 1} 步：<strong style="color:#4ade80">我方 Pick 选图</strong>（请点击要出战的地图）`;
 }
 function renderVeto() {
   const myRoster = myDraft.slice(0, 5);
+  const oppRoster = getOppPlayers();
   document.getElementById("vetoGrid").innerHTML = vetoMaps.map(m => {
     const topo = MAP_TOPOS[m.key];
     const sMy = avgMapScore(myRoster, m.key), sOpp = avgMapScore(oppRoster, m.key);
-    const cls = m.banned ? "map-card banned" : m.picked ? "map-card picked" : "map-card";
-    return `<div class="${cls}" onclick="banMap('${m.key}')">
+    const cls = m.status === "ban" ? "map-card banned" : m.status !== "open" ? "map-card picked" : "map-card";
+    let badge = "";
+    if (m.status === "ban") badge = `<span class="veto-badge ban">BAN</span>`;
+    else if (m.status === "pick_my") badge = `<span class="veto-badge pick-my">图${m.order} 我方选图</span>`;
+    else if (m.status === "pick_opp") badge = `<span class="veto-badge pick-opp">图${m.order} 敌方选图</span>`;
+    else if (m.status === "decider") badge = `<span class="veto-badge decider">图${m.order} 决胜图</span>`;
+    return `<div class="${cls}" onclick="handleVetoClick('${m.key}')">
+      ${badge}
       ${topo.dualLayer ? '<span class="badge-dual">上/下双层</span>' : ""}
       <img class="map-thumb" src="../${topo.radarUpper}" />
       <div class="map-meta"><div style="font-weight:800;font-size:14px">${topo.name} · ${topo.nameZh}</div>
@@ -2630,28 +2750,56 @@ function renderVeto() {
       <span>我方池: <b style="color:${sMy >= sOpp ? '#4ade80' : '#f87171'}">${sMy}</b></span><span>敌方池: <b>${sOpp}</b></span></div></div></div>`;
   }).join("");
 }
-function banMap(key) {
-  const item = vetoMaps.find(m => m.key === key);
-  if (!item || item.banned || pickedMapKey) return;
-  item.banned = true;
-  let rem = vetoMaps.filter(m => !m.banned);
-  if (rem.length > 1) {
-    const myRoster = myDraft.slice(0, 5);
-    rem.sort((a, b) => (avgMapScore(myRoster, b.key) - avgMapScore(oppRoster, b.key)) - (avgMapScore(myRoster, a.key) - avgMapScore(oppRoster, a.key)));
-    rem[0].banned = true;
-    rem = vetoMaps.filter(m => !m.banned);
+function applyOppVetoStep() {
+  const myRoster = myDraft.slice(0, 5);
+  const oppRoster = getOppPlayers();
+  while (vetoStep < vetoSeq.length && (vetoSeq[vetoStep] === "ban_opp" || vetoSeq[vetoStep] === "pick_opp")) {
+    const act = vetoSeq[vetoStep];
+    const open = vetoMaps.filter(m => m.status === "open");
+    if (!open.length) break;
+    if (act === "ban_opp") {
+      open.sort((a, b) => (avgMapScore(myRoster, b.key) - avgMapScore(oppRoster, b.key)) - (avgMapScore(myRoster, a.key) - avgMapScore(oppRoster, a.key)));
+      open[0].status = "ban";
+    } else {
+      open.sort((a, b) => (avgMapScore(oppRoster, b.key) - avgMapScore(myRoster, b.key)) - (avgMapScore(oppRoster, a.key) - avgMapScore(myRoster, a.key)));
+      open[0].status = "pick_opp";
+      seriesMaps.push(open[0].key);
+      open[0].order = seriesMaps.length;
+    }
+    vetoStep++;
   }
-  if (rem.length === 1) {
-    rem[0].picked = true; pickedMapKey = rem[0].key;
-    const topo = MAP_TOPOS[pickedMapKey];
-    document.getElementById("finalMapLabel").textContent = `🗺️ 决胜图：${topo.name}（${topo.nameZh}）${topo.dualLayer ? " [上下双层]" : ""}`;
+}
+function handleVetoClick(key) {
+  const item = vetoMaps.find(m => m.key === key);
+  if (!item || item.status !== "open" || vetoStep >= vetoSeq.length) return;
+  const act = vetoSeq[vetoStep];
+  if (act === "ban_my") {
+    item.status = "ban";
+    vetoStep++;
+  } else if (act === "pick_my") {
+    item.status = "pick_my";
+    seriesMaps.push(item.key);
+    item.order = seriesMaps.length;
+    vetoStep++;
+  } else {
+    return;
+  }
+  applyOppVetoStep();
+  const rem = vetoMaps.filter(m => m.status === "open");
+  if (vetoStep >= vetoSeq.length && rem.length === 1) {
+    rem[0].status = "decider";
+    seriesMaps.push(rem[0].key);
+    rem[0].order = seriesMaps.length;
+    document.getElementById("finalMapLabel").textContent =
+      `🏆 BO${seriesFormat} 赛程：${seriesMaps.map((k, i) => `图${i + 1} ${MAP_TOPOS[k].name}`).join(" · ")}`;
     document.getElementById("sidePickBox").classList.remove("hidden");
   }
+  updateVetoPrompt();
   renderVeto();
 }
 
 // =========================================================================
-// STAGE 3: TICK-BY-TICK SPATIAL SIMULATION ENGINE (ZERO PHANTOM KILLS!)
+// STAGE 4: TICK-BY-TICK SPATIAL SIMULATION ENGINE (ZERO PHANTOM KILLS!)
 // =========================================================================
 let M = null;
 let animState = { playing: false, paused: false, autoPlay: false, autoTimer: null, speed: 1, round: null, elapsedSec: 0, totalSec: 90, lastTs: 0, rafId: null, radarImgs: {}, layerMode: "auto" };
@@ -2669,18 +2817,49 @@ function mkTeamState(name, shortName, roster, coach, side, isHuman, focus) {
   };
 }
 
-function startMatch(humanSide) {
-  setNavStep(3);
+function startSeries(humanSide) {
+  seriesState = {
+    bestOf: seriesFormat,
+    needWins: Math.ceil(seriesFormat / 2),
+    maps: [...seriesMaps],
+    mapIdx: 0,
+    winsA: 0,
+    winsB: 0,
+    humanStartSide: humanSide,
+    results: [], // { mapKey, scoreA, scoreB, rounds }
+    playerStats: {}, // cumulative across series
+  };
+  startMapInSeries(0, humanSide);
+}
+
+function updateSeriesBarUI() {
+  const bar = document.getElementById("seriesBar");
+  if (!seriesState || seriesState.bestOf === 1) { bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden");
+  document.getElementById("seriesScoreText").textContent =
+    `BO${seriesState.bestOf} · 图 ${seriesState.mapIdx + 1}/${seriesState.maps.length} · 大比分 ${myShort} ${seriesState.winsA} : ${seriesState.winsB} ${oppShort}`;
+  document.getElementById("seriesMapPills").innerHTML = seriesState.maps.map((k, idx) => {
+    const res = seriesState.results[idx];
+    const cls = res ? "series-map-pill done" : idx === seriesState.mapIdx ? "series-map-pill current" : "series-map-pill";
+    const txt = res ? `图${idx + 1} ${MAP_TOPOS[k].name} (${res.scoreA}:${res.scoreB})` : `图${idx + 1} ${MAP_TOPOS[k].name}`;
+    return `<span class="${cls}">${txt}</span>`;
+  }).join("");
+}
+
+function startMapInSeries(idx, humanSide) {
+  setNavStep(4);
+  if (seriesState) seriesState.mapIdx = idx;
+  const mapKey = seriesState ? seriesState.maps[idx] : seriesMaps[0];
   const focus = {
     targetEnemyCardId: document.getElementById("focusTargetEnemy").value || "",
     funnelStarCardId: document.getElementById("focusFunnelStar").value || "",
     avoidEnemyAwp: document.getElementById("focusAvoidAwp").checked,
   };
-  const map = MAP_TOPOS[pickedMapKey];
+  const map = MAP_TOPOS[mapKey];
   M = {
-    map, roundNumber: 0,
-    teamA: mkTeamState("我方战队", "YOU", myDraft.slice(0, 5), myDraft[5], humanSide, true, focus),
-    teamB: mkTeamState(oppTeamName, oppShort, oppRoster, oppCoach, humanSide === "CT" ? "T" : "CT", false, {}),
+    map, roundNumber: 0, lastRoundWinnerIsA: null, lastRoundWinnerSide: null,
+    teamA: mkTeamState(myTeamName, myShort, myDraft.slice(0, 5), myDraft[5], humanSide, true, focus),
+    teamB: mkTeamState(oppTeamName, oppShort, getOppPlayers(), oppDraft[5], humanSide === "CT" ? "T" : "CT", false, {}),
     pendingOverrideBuy: null, pendingOverrideTactic: null,
   };
   animState.radarImgs = {};
@@ -2693,9 +2872,12 @@ function startMatch(humanSide) {
   }
   animState.layerMode = "auto";
   document.getElementById("feedBox").innerHTML = "";
+  updateSeriesBarUI();
   updateScoreboardUI(115, false);
   playNextRound();
 }
+
+function startMatch(humanSide) { startSeries(humanSide); }
 
 function setLayerMode(m) {
   animState.layerMode = m;
@@ -2740,7 +2922,15 @@ function checkDecisionTrigger() {
       { label: "🔥 下半场提速抢节奏", desc: "趁换边未稳直接提速冲击", buy: "pistol", tactic: A.side === "T" ? "fast_b" : "ct_aggro_info", buff: { rounds: 1, fp: 0.05 } },
     ]
   };
-  if (![1, 13].includes(rNext) && avgM >= 1900 && avgM <= 3600) return {
+  if ((rNext === 2 || rNext === 14) && M.lastRoundWinnerIsA === true) return {
+    badge: `Anti-Eco 防翻局 R${rNext}`, title: `手枪局获胜！部署第 ${rNext} 局 Anti-Eco 阵型`,
+    prompt: `我方刚赢下手枪局（均钱 $${Math.round(avgM)}），对手大概率纯 Eco 或强起沙鹰，请选择防翻局策略：`,
+    options: [
+      { label: "🛡️ 稳健 Anti-Eco 清点（推荐）", desc: "起 MP9/吹风机/半起长枪+全甲道具，抱团清近点防沙鹰翻盘（火力+5%）", buy: "anti_eco", tactic: A.side === "T" ? "default" : "ct_standard", buff: { rounds: 1, fp: 0.05 } },
+      { label: "⚡ 道具压制提速抓 Eco", desc: "趁对手无甲，闪光+燃烧弹压缩空间直接收割（火力+6%）", buy: "anti_eco", tactic: A.side === "T" ? "fast_a" : "ct_aggro_info", buff: { rounds: 1, fp: 0.06 } },
+    ]
+  };
+  if (![1, 13].includes(rNext) && M.lastRoundWinnerIsA !== true && avgM >= 1900 && avgM <= 3600) return {
     badge: "经济十字路口", title: `全队均钱 $${Math.round(avgM)}：强起翻盘还是存钱 Eco？`,
     prompt: `经济吃紧（均钱 $${Math.round(avgM)}），请做出教练抉择：`,
     options: [
@@ -2792,9 +2982,19 @@ function playNextRound() {
   if (animState.playing && animState.round) {
     skipCurrentRound();
   }
-  if (isMatchFinished()) { showPostMatch(); return; }
+  if (isMatchFinished()) {
+    recordCurrentMapToSeries();
+    if (seriesState && seriesState.winsA < seriesState.needWins && seriesState.winsB < seriesState.needWins && seriesState.mapIdx + 1 < seriesState.maps.length) {
+      startMapInSeries(seriesState.mapIdx + 1, seriesState.humanStartSide);
+      return;
+    }
+    showPostMatch();
+    return;
+  }
   if (M.roundNumber === 12 && !M._halftimeSwapped) {
     M._halftimeSwapped = true;
+    M.lastRoundWinnerIsA = null;
+    M.lastRoundWinnerSide = null;
     [M.teamA, M.teamB].forEach(t => {
       t.side = t.side === "CT" ? "T" : "CT";
       t.timeoutsLeft = 2; t.lossStreak = 0;
@@ -2820,6 +3020,10 @@ function playNextRound() {
 
 function decideBuy(team, rNum) {
   if (rNum === 1 || rNum === 13) return "pistol";
+  if ((rNum === 2 || rNum === 14) && M.lastRoundWinnerIsA !== null) {
+    const wonPistol = (team === M.teamA && M.lastRoundWinnerIsA === true) || (team === M.teamB && M.lastRoundWinnerIsA === false);
+    if (wonPistol) return "anti_eco";
+  }
   const avg = team.roster.reduce((s, p) => s + p.money, 0) / 5;
   if (avg >= 4000) return "full_buy";
   if (avg >= 2700) return "force";
@@ -2832,6 +3036,7 @@ function applyBuy(team, bt) {
     p.hp = 100; p.alive = true; p.hasBomb = false; p.savedGun = false;
     if (keepGun) { p.armor = 100; p.utils = bt === "eco" ? 1 : 4; return; }
     if (bt === "pistol") { p.weapon = "pistol"; p.armor = 100; p.money = Math.max(0, p.money - 650); p.utils = 1; }
+    else if (bt === "anti_eco") { p.weapon = "smg_force"; p.armor = 100; p.money = Math.max(0, p.money - 2450); p.utils = 3; }
     else if (bt === "eco") { p.weapon = "eco_pistol"; p.armor = 0; p.utils = 0; }
     else if (bt === "force") { p.weapon = "smg_force"; p.armor = 100; p.money = Math.max(0, p.money - 2100); p.utils = 2; }
     else if (bt === "hero_rifle") {
@@ -2906,17 +3111,22 @@ function simulateSpatialRound() {
   const laneBNd = map.nodes[map.siteBNodes[0]];
 
   const targetSite = planT.targetSite === "B" ? "B" : planT.targetSite === "A" ? "A" : (Math.random() < 0.5 ? "A" : "B");
-  const execSite = targetSite === "A" ? siteA : siteB;
-  const oppSite = targetSite === "A" ? siteB : siteA;
+  let execSite = targetSite === "A" ? siteA : siteB;
+  let oppSite = targetSite === "A" ? siteB : siteA;
+  const execLane = targetSite === "A" ? laneANd : laneBNd;
+  const oppLane = targetSite === "A" ? laneBNd : laneANd;
+  const isFakeTactic = planT.style === "fake_exec";
+  const isSplitTactic = planT.style === "split_mid";
 
   const carrier = T.roster.find(p => p.role === "IGL") || T.roster[0];
   carrier.hasBomb = true;
+  const lurkerCard = T.roster.find(p => p.role === "Lurker") || T.roster[4];
 
   const jit = (v, s=0.025) => Math.max(0.05, Math.min(0.95, v + (Math.random()-0.5)*s));
 
   // Build spatial agents
   const agents = [];
-  const defaultHoldT = [midNd, midNd, laneANd, laneBNd, targetSite === "A" ? laneANd : laneBNd];
+  const defaultHoldT = [midNd, midNd, execLane, oppLane, isSplitTactic ? midNd : execLane];
   const anchorCT = [
     siteA,
     map.nodes[map.siteANodes[Math.min(1, map.siteANodes.length - 1)]] || siteA,
@@ -2926,11 +3136,12 @@ function simulateSpatialRound() {
   ];
 
   T.roster.forEach((p, idx) => {
+    const isLurk = !isFastTactic && p.card.id === lurkerCard.card.id;
     agents.push({
-      id: p.card.id, p, team: T, enemy: CT, side: "T", idx,
+      id: p.card.id, p, team: T, enemy: CT, side: "T", idx, isLurk,
       x: jit(tSp.x), y: jit(tSp.y), layer: tSp.layer,
-      alive: true, hp: 100, facing: 0, state: "default",
-      holdNode: isFastTactic ? (map.nodes[planT.routeNodes[1]] || execSite) : defaultHoldT[idx],
+      alive: true, hp: 100, facing: 0, state: isLurk ? "lurk" : "default",
+      holdNode: isFastTactic ? (map.nodes[planT.routeNodes[1]] || execSite) : (isLurk ? oppLane : defaultHoldT[idx]),
       saveNode: tSp,
       utilsLeft: p.utils,
     });
@@ -2942,6 +3153,7 @@ function simulateSpatialRound() {
     else if (planCT.style === "ct_stack_b") hold = idx < 4 ? siteB : siteA;
     agents.push({
       id: p.card.id, p, team: CT, enemy: T, side: "CT", idx,
+      aggroPush: planCT.style === "ct_aggro_info" && (idx === 1 || idx === 2),
       x: jit(ctSp.x), y: jit(ctSp.y), layer: ctSp.layer,
       alive: true, hp: 100, facing: Math.PI, state: "anchor",
       holdNode: hold,
@@ -2964,6 +3176,11 @@ function simulateSpatialRound() {
   let bombPlanted = false;
   let plantTime = null;
   let ctAlerted = false;
+  let ctAlertSite = execSite;
+  let rotated = false;
+  let fakeLogged = false;
+  let lurkLogged = false;
+  let ctAggroLogged = false;
   let ctSaving = false;
   let tSaving = false;
   let defuseStart = null;
@@ -3020,10 +3237,31 @@ function simulateSpatialRound() {
       roundEvents.push({ timeSec: sec, type: "save", textZh: `🛡️ ${aliveT[0].p.card.nickname} 陷入 1v${aliveCT.length} 绝境，选择撤回安全区保枪！` });
     }
 
+    // Fake execute bait log
+    if (isFakeTactic && !fakeLogged && !bombPlanted && sec >= 16 && sec < execTriggerSec - 2) {
+      fakeLogged = true;
+      ctAlerted = true;
+      ctAlertSite = oppSite;
+      roundEvents.push({ timeSec: sec, type: "util", textZh: `🎭 T 方在 ${oppSite.labelZh} 投掷佯攻道具制造声响，试图牵制 CT 防线！` });
+    }
+
+    // Mid-round Rotate (控图遇阻/重防 -> 临场转点)
+    if (!bombPlanted && !rotated && !tSaving && aliveT.length >= 2 && sec >= execTriggerSec && sec <= execTriggerSec + 16) {
+      const ctsAtExec = aliveCT.filter(a => a.layer === execSite.layer && Math.hypot(a.x - execSite.x, a.y - execSite.y) < 0.24).length;
+      const ctsAtOpp = aliveCT.filter(a => a.layer === oppSite.layer && Math.hypot(a.x - oppSite.x, a.y - oppSite.y) < 0.24).length;
+      if ((aliveT.length <= 3 && ctsAtExec >= 3 && ctsAtOpp <= 1) || (ctsAtExec >= 4 && ctsAtOpp === 0)) {
+        rotated = true;
+        const oldName = execSite.labelZh;
+        const tmp = execSite; execSite = oppSite; oppSite = tmp;
+        roundEvents.push({ timeSec: sec, type: "plant", textZh: `🔄 ${oldName} 遭遇重防，${carrier.card.nickname} 果断呼叫全员转点 ${execSite.labelZh}！` });
+      }
+    }
+
     // Check if CT spots T execute (2+ Ts near execSite or bomb planted)
     const tsNearSite = aliveT.filter(a => a.layer === execSite.layer && Math.hypot(a.x - execSite.x, a.y - execSite.y) < 0.24).length;
-    if (!ctAlerted && (bombPlanted || tsNearSite >= 2)) {
+    if (bombPlanted || tsNearSite >= 2) {
       ctAlerted = true;
+      ctAlertSite = execSite;
     }
 
     // 1. Move Agents according to real state
@@ -3038,14 +3276,28 @@ function simulateSpatialRound() {
           const hx = Math.max(0.06, Math.min(0.94, execSite.x + Math.cos(ang) * 0.055));
           const hy = Math.max(0.06, Math.min(0.94, execSite.y + Math.sin(ang) * 0.055));
           moveToward(ag, hx, hy, execSite.layer, 0.025);
+        } else if (isFakeTactic && sec >= 14 && sec < execTriggerSec - 2 && ag.idx <= 1) {
+          // 2 Ts pressure oppSite to sell the fake!
+          moveToward(ag, oppLane.x, oppLane.y, oppLane.layer, 0.042);
+        } else if (ag.isLurk && !rotated) {
+          // Lurker: hold oppLane early, then flank through ctSp -> behind execSite!
+          if (sec < execTriggerSec - 4) {
+            moveToward(ag, oppLane.x, oppLane.y, oppLane.layer, 0.036);
+          } else if (sec < execTriggerSec + 10) {
+            if (!lurkLogged) {
+              lurkLogged = true;
+              roundEvents.push({ timeSec: sec, type: "util", textZh: `🦊 自由人 ${ag.p.card.nickname} 正在从 ${oppLane.labelZh} 静步绕后包抄！` });
+            }
+            moveToward(ag, ctSp.x, ctSp.y, ctSp.layer, 0.038);
+          } else {
+            moveToward(ag, execSite.x, execSite.y, execSite.layer, 0.045);
+          }
         } else if (sec < execTriggerSec) {
           // Default map control phase: walk/hold default nodes
           moveToward(ag, ag.holdNode.x, ag.holdNode.y, ag.holdNode.layer, 0.036);
         } else {
-          // Coordinated Execute toward execSite!
-          const isLurk = ag.p.role === "Lurker" && sec < execTriggerSec + 10;
-          const dest = isLurk ? ag.holdNode : execSite;
-          moveToward(ag, dest.x, dest.y, dest.layer, 0.044);
+          // Coordinated Execute (or rotated) toward execSite!
+          moveToward(ag, execSite.x, execSite.y, execSite.layer, 0.044);
         }
       } else {
         // CT side
@@ -3053,11 +3305,17 @@ function simulateSpatialRound() {
           // Retreat far from bomb to opposite site corner
           moveToward(ag, oppSite.x, oppSite.y, oppSite.layer, 0.048);
         } else if (ctAlerted) {
-          // Rotate toward execSite to defend / retake
+          // Rotate toward alerted site (execSite or baited fake site!)
           const ang = (ag.idx / 5) * Math.PI * 2 + 0.5;
-          const rx = Math.max(0.06, Math.min(0.94, execSite.x + Math.cos(ang) * 0.045));
-          const ry = Math.max(0.06, Math.min(0.94, execSite.y + Math.sin(ang) * 0.045));
-          moveToward(ag, rx, ry, execSite.layer, 0.044);
+          const rx = Math.max(0.06, Math.min(0.94, ctAlertSite.x + Math.cos(ang) * 0.045));
+          const ry = Math.max(0.06, Math.min(0.94, ctAlertSite.y + Math.sin(ang) * 0.045));
+          moveToward(ag, rx, ry, ctAlertSite.layer, 0.044);
+        } else if (ag.aggroPush && sec >= 6 && sec <= 17) {
+          if (!ctAggroLogged) {
+            ctAggroLogged = true;
+            roundEvents.push({ timeSec: sec, type: "util", textZh: `⚡ CT ${ag.p.card.nickname} 开局前压 ${midNd.labelZh} 拿取第一手信息！` });
+          }
+          moveToward(ag, midNd.x, midNd.y, midNd.layer, 0.044);
         } else {
           // Hold assigned site/mid anchor
           moveToward(ag, ag.holdNode.x, ag.holdNode.y, ag.holdNode.layer, 0.040);
@@ -3216,6 +3474,8 @@ function simulateSpatialRound() {
     p.money = Math.min(16000, p.money + bonus + (bombPlanted && loseTeam.side === "T" ? 800 : 0));
   });
   [M.teamA, M.teamB].forEach(tm => { tm.activeBuffs = tm.activeBuffs.map(b => ({...b, rounds: b.rounds-1})).filter(b => b.rounds > 0); });
+  M.lastRoundWinnerSide = winnerSide;
+  M.lastRoundWinnerIsA = (winnerSide === M.teamA.side);
 
   return {
     rNum, T, CT, planT, planCT, snapshots, utilities: firedUtils, duels, roundEvents,
@@ -3288,6 +3548,33 @@ function skipCurrentRound() {
   finishRoundPlayback(R);
 }
 
+function recordCurrentMapToSeries() {
+  if (!M || !seriesState || M._mapRecorded) return;
+  M._mapRecorded = true;
+  if (M.teamA.score > M.teamB.score) seriesState.winsA += 1;
+  else seriesState.winsB += 1;
+  seriesState.results.push({
+    mapKey: M.map.key,
+    scoreA: M.teamA.score,
+    scoreB: M.teamB.score,
+    rounds: M.roundNumber,
+  });
+  [...M.teamA.roster, ...M.teamB.roster].forEach(p => {
+    const id = p.card.id;
+    if (!seriesState.playerStats[id]) {
+      seriesState.playerStats[id] = { card: p.card, role: p.role, teamName: M.teamA.roster.includes(p) ? M.teamA.name : M.teamB.name, kills: 0, deaths: 0, firstKills: 0, damage: 0, sigProcs: 0, rounds: 0 };
+    }
+    const st = seriesState.playerStats[id];
+    st.kills += p.kills;
+    st.deaths += p.deaths;
+    st.firstKills += p.firstKills;
+    st.damage += p.damage;
+    st.sigProcs += p.sigProcs;
+    st.rounds += M.roundNumber;
+  });
+  updateSeriesBarUI();
+}
+
 function finishRoundPlayback(R) {
   if (animState.rafId) { cancelAnimationFrame(animState.rafId); animState.rafId = null; }
   animState.playing = false;
@@ -3295,15 +3582,26 @@ function finishRoundPlayback(R) {
   if (M) M._decidedThisRound = false;
   const nextBtn = document.getElementById("btnNextRound");
   nextBtn.disabled = false;
-  nextBtn.textContent = isMatchFinished() ? "🏆 查看赛后复盘" : "▶ 下一局";
+  const finished = isMatchFinished();
+  if (finished) {
+    recordCurrentMapToSeries();
+    const hasNextMap = seriesState && seriesState.winsA < seriesState.needWins && seriesState.winsB < seriesState.needWins && seriesState.mapIdx + 1 < seriesState.maps.length;
+    nextBtn.textContent = hasNextMap
+      ? `🗺️ 进入图 ${seriesState.mapIdx + 2}：${MAP_TOPOS[seriesState.maps[seriesState.mapIdx + 1]].name}`
+      : (seriesState && seriesState.bestOf > 1 ? "🏆 查看系列赛复盘" : "🏆 查看赛后复盘");
+  } else {
+    nextBtn.textContent = "▶ 下一局";
+  }
   document.getElementById("btnPausePlay").textContent = "⏸ 暂停回放";
   updateScoreboardUI(0, false);
   const wName = R.winnerSide === "T" ? R.T.shortName : R.CT.shortName;
   const rsn = { elimination: "全歼", bomb_exploded: "C4引爆", bomb_defused: "拆包", time_expired: "时间耗尽" }[R.endReason] || "";
   addFeed("plant", `🏁 第 ${R.rNum} 局结束：${wName} (${R.winnerSide}) ${rsn}获胜！比分 ${M.teamA.score} : ${M.teamB.score}`);
-  document.getElementById("roundCaptionBar").textContent = `第 ${R.rNum} 局结束（${wName} ${rsn}胜）— 点击「下一局」`;
-  if (animState.autoPlay && !isMatchFinished()) {
-    animState.autoTimer = setTimeout(() => { playNextRound(); }, 1100);
+  document.getElementById("roundCaptionBar").textContent = finished
+    ? `本图结束（${M.teamA.score} : ${M.teamB.score}）— 点击右侧按钮继续`
+    : `第 ${R.rNum} 局结束（${wName} ${rsn}胜）— 点击「下一局」`;
+  if (animState.autoPlay && (!finished || (seriesState && seriesState.winsA < seriesState.needWins && seriesState.winsB < seriesState.needWins))) {
+    animState.autoTimer = setTimeout(() => { playNextRound(); }, finished ? 1800 : 1100);
   }
 }
 
@@ -3545,30 +3843,47 @@ function renderRadarAtTime(R, t) {
 }
 
 function showPostMatch() {
-  setNavStep(4);
+  setNavStep(5);
   const A = M.teamA, B = M.teamB;
-  const won = A.score > B.score;
-  document.getElementById("postTitle").textContent = won ? `🏆 胜利！${A.name} ${A.score} : ${B.score} ${B.name}` : `💔 惜败：${A.name} ${A.score} : ${B.score} ${B.name}`;
-  document.getElementById("postSubtitle").textContent = `地图：${M.map.name} (${M.map.nameZh}) · 共 ${M.roundNumber} 回合`;
+  const isSeries = seriesState && seriesState.bestOf > 1;
+  const won = isSeries ? (seriesState.winsA > seriesState.winsB) : (A.score > B.score);
+  const scoreTxt = isSeries ? `${seriesState.winsA} : ${seriesState.winsB}` : `${A.score} : ${B.score}`;
+  document.getElementById("postTitle").textContent = won
+    ? `🏆 ${isSeries ? "BO" + seriesState.bestOf + " 系列赛胜利" : "胜利"}！${A.name} ${scoreTxt} ${B.name}`
+    : `💔 ${isSeries ? "BO" + seriesState.bestOf + " 系列赛惜败" : "惜败"}：${A.name} ${scoreTxt} ${B.name}`;
 
-  const allP = [...A.roster, ...B.roster];
-  const ratingOf = p => (0.82 + (p.kills / Math.max(1, M.roundNumber)) * 0.65 - (p.deaths / Math.max(1, M.roundNumber)) * 0.25 + p.firstKills * 0.04).toFixed(2);
+  if (isSeries) {
+    const mapSummary = seriesState.results.map((r, i) => `图${i + 1} ${MAP_TOPOS[r.mapKey].name} (${r.scoreA}:${r.scoreB})`).join(" · ");
+    document.getElementById("postSubtitle").textContent = `BO${seriesState.bestOf} 分图战绩：${mapSummary}`;
+  } else {
+    document.getElementById("postSubtitle").textContent = `地图：${M.map.name} (${M.map.nameZh}) · 共 ${M.roundNumber} 回合`;
+  }
+
+  const statsA = isSeries ? A.roster.map(p => seriesState.playerStats[p.card.id] || p) : A.roster;
+  const statsB = isSeries ? B.roster.map(p => seriesState.playerStats[p.card.id] || p) : B.roster;
+  const allP = [...statsA, ...statsB];
+  const rdsOf = p => Math.max(1, p.rounds || M.roundNumber);
+  const ratingOf = p => (0.82 + (p.kills / rdsOf(p)) * 0.65 - (p.deaths / rdsOf(p)) * 0.25 + p.firstKills * 0.04).toFixed(2);
   const mvp = [...allP].sort((a, b) => Number(ratingOf(b)) - Number(ratingOf(a)))[0];
-  document.getElementById("postMvpBanner").innerHTML = `<strong>🌟 本场 MVP：${mvp.card.nickname}</strong> · Rating ${ratingOf(mvp)} · ${mvp.kills}-${mvp.deaths} · 招牌触发 ${mvp.sigProcs} 次`;
+  document.getElementById("postMvpBanner").innerHTML = `<strong>🌟 ${isSeries ? "系列赛" : "本场"} MVP：${mvp.card.nickname}</strong> · Rating ${ratingOf(mvp)} · ${mvp.kills}-${mvp.deaths} · 招牌触发 ${mvp.sigProcs} 次`;
 
-  const mkTbl = (tm) => `
-    <h4 style="margin-top:14px">${tm.name} (${tm.score} 分)</h4>
+  const mkTbl = (tm, list, sc) => `
+    <h4 style="margin-top:14px">${tm.name} (${sc} ${isSeries ? "胜场" : "分"})</h4>
     <table class="sb-table">
       <thead><tr><th>选手</th><th>位置</th><th>K-D</th><th>首杀</th><th>ADR</th><th>招牌触发</th><th>Rating</th></tr></thead>
-      <tbody>${tm.roster.map(p => `<tr><td><strong>${p.card.nickname}</strong></td><td>${p.role}</td><td>${p.kills}-${p.deaths}</td>
-      <td>${p.firstKills}</td><td>${Math.round(p.damage/Math.max(1,M.roundNumber))}</td><td>${p.sigProcs}</td>
+      <tbody>${list.map(p => `<tr><td><strong>${p.card.nickname}</strong></td><td>${p.role}</td><td>${p.kills}-${p.deaths}</td>
+      <td>${p.firstKills}</td><td>${Math.round(p.damage / rdsOf(p))}</td><td>${p.sigProcs}</td>
       <td style="color:var(--accent-gold);font-weight:800">${ratingOf(p)}</td></tr>`).join("")}</tbody></table>`;
-  document.getElementById("postScoreboards").innerHTML = mkTbl(A) + mkTbl(B);
+  document.getElementById("postScoreboards").innerHTML =
+    mkTbl(A, statsA, isSeries ? seriesState.winsA : A.score) +
+    mkTbl(B, statsB, isSeries ? seriesState.winsB : B.score);
 }
 
 // Init
-applyPresetMy("vitality");
-applyPresetOpp("spirit");
+populateTeamPresetSelect();
+applyPresetOpp("act_spirit");
+applyPresetMy("act_vitality");
+goDraftSide("my");
 </script>
 </body>
 </html>
